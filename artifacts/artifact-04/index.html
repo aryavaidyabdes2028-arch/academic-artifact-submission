@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Post-it Wall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one full-bleed wall of post-its in board order; a soft lens follows the cursor and enlarges the notes under it. */
+:root{--bg:#eaf1f9;--ink:#12233d;--mute:#586c8a;--pill:rgba(255,255,255,.82);--line:rgba(18,35,61,.12);--accent:#2f6fd0;--shadow:rgba(20,50,100,.18);--ui:'DM Sans',system-ui,sans-serif;--hand:'Caveat','Segoe Print','Bradley Hand',cursive}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1829;--ink:#e6edf8;--mute:#98a9c4;--pill:rgba(20,32,52,.82);--line:rgba(230,237,248,.14);--accent:#7fb0f5;--shadow:rgba(0,0,0,.45);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1829;--ink:#e6edf8;--mute:#98a9c4;--pill:rgba(20,32,52,.82);--line:rgba(230,237,248,.14);--accent:#7fb0f5;--shadow:rgba(0,0,0,.45);color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);overflow:hidden;-webkit-text-size-adjust:100%}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.pill{position:fixed;background:var(--pill);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 24px var(--shadow)}
+.title{top:max(14px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));padding:12px 18px;max-width:min(440px,calc(100vw - 32px - 190px))}
+.title h1{margin:0;font-size:20px;line-height:1.15;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.title p{margin:4px 0 0;font-size:13px;line-height:1.4;color:var(--mute)}
+.find{top:max(14px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));padding:6px 8px 6px 14px;display:flex;align-items:center;gap:6px}
+.find input{border:0;background:transparent;color:var(--ink);font:500 14px var(--ui);width:120px;outline:none;padding:6px 0}
+.find input::placeholder{color:var(--mute)}
+.find button{border:0;background:transparent;color:var(--mute);font:500 18px var(--ui);cursor:pointer;border-radius:8px;padding:2px 8px;visibility:hidden}
+.find button:focus-visible,.find:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.find.has button{visibility:visible}
+#card{position:fixed;left:50%;bottom:calc(var(--fh,48px) + 22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(560px,calc(100vw - 32px));box-sizing:border-box;padding:16px 22px 18px;border-radius:6px 6px 18px 6px;box-shadow:0 14px 34px var(--shadow);color:#2a2733;transition:background .25s;pointer-events:none}
+#card small{display:block;font:500 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;opacity:.6;margin-bottom:4px}
+#card p{margin:0;font:700 26px/1.12 var(--hand);text-wrap:balance}
+.foot{left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));padding:8px 14px;font-size:11.5px;line-height:1.4;color:var(--mute);border-radius:12px}
+@media (max-width:560px){.title p{display:none}.title{max-width:calc(100vw - 32px - 150px)}.find input{width:80px}#card p{font-size:22px}.foot{font-size:10.5px}}
+@media (prefers-reduced-motion:reduce){#card{transition:none}}
+</style></head>
+<body>
+<canvas id="wall" tabindex="0" aria-label="A wall of post-its from the interview empathy maps. Move the pointer, or use the arrow keys, to enlarge and read notes."></canvas>
+<div class="pill title"><h1>The Post-it Wall</h1><p>Every post-it from the interview empathy maps. Move over the wall to read.</p></div>
+<div class="pill find" id="find"><input id="q" type="search" placeholder="Find a word" aria-label="Find a word in the post-its" autocomplete="off"><button id="clr" aria-label="Clear search">&times;</button></div>
+<div id="card" aria-live="polite"><small>Interview post-it</small><p id="txt"></p></div>
+<div class="pill foot">Interview-derived notes from 34 interviews, ages 18&ndash;25, not a representative sample. Some are the team's paraphrases, not verbatim. Wall order follows the board, colours are decorative, repeats are shown once. The size of the wall does not show how many people said something.</div>
+<script src="notes.js"></script>
+<script>
+(function(){
+var COLS=['#fff1a6','#ffc58a','#a9d8f5','#cdeb8c','#f4afdb','#d9c7f5','#f6b2b2'];
+var cv=document.getElementById('wall'),ctx=cv.getContext('2d'),card=document.getElementById('card'),txt=document.getElementById('txt');
+var N=NOTES.length,W=0,H=0,dpr=1,cw=0,ch=0,cols=0,rows=0;
+var px=[],py=[],rot=[],ci=[],cur=[],hit=[];
+function hash(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+for(var i=0;i<N;i++){var q=NOTES[i][1],h=hash(i);ci[i]=q?0:(h<.2?2:h<.4?3:h<.6?4:h<.7?5:h<.8?1:h<.9?6:0);cur[i]=1;hit[i]=1}
+/* sprites */
+var SP=[],SZ=128,PAD=22;
+function sprite(col){var c=document.createElement('canvas');c.width=c.height=(SZ+PAD*2)*2;var g=c.getContext('2d');g.scale(2,2);
+ g.shadowColor='rgba(20,40,80,.30)';g.shadowBlur=12;g.shadowOffsetY=5;g.fillStyle=col;rr(g,PAD,PAD,SZ,SZ,6);g.fill();g.shadowColor='transparent';
+ var gr=g.createLinearGradient(0,PAD,0,PAD+SZ);gr.addColorStop(0,'rgba(255,255,255,.35)');gr.addColorStop(.18,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.07)');g.fillStyle=gr;rr(g,PAD,PAD,SZ,SZ,6);g.fill();
+ g.fillStyle='rgba(0,0,0,.05)';g.fillRect(PAD,PAD,SZ,6);return c}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+COLS.forEach(function(c){SP.push(sprite(c))});
+var SM=SP.map(function(big){var c=document.createElement('canvas'),k=(SZ+PAD*2)/SZ,w=Math.round(46*dpr0()*1);c.width=c.height=w;var g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(big,0,0,w,w);return c});
+function dpr0(){return Math.min(window.devicePixelRatio||1,2)}
+/* layout */
+function layout(){var ft=document.querySelector('.foot');document.documentElement.style.setProperty('--fh',ft.offsetHeight+'px');W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;
+ var s=Math.sqrt(W*H/N);cols=Math.max(1,Math.round(W/s));rows=Math.ceil(N/cols);
+ /* shrink to keep rows within screen */
+ cw=W/cols;ch=H/rows;
+ for(var i=0;i<N;i++){var c=i%cols,r=(i/cols)|0;px[i]=(c+.5)*cw+(hash(i+9)-.5)*cw*.22;py[i]=(r+.5)*ch+(hash(i+31)-.5)*ch*.22;rot[i]=(hash(i+77)-.5)*.14}
+}
+var lx=0,ly=0,tx=0,ty=0,act=false,lastMove=0,hov=-1,key=-1,qre=null,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function R(){return Math.max(95,Math.min(W,H)*.15)}
+function base(){return Math.min(cw,ch)*1.18}
+function setCard(i){if(i<0)return;txt.textContent=NOTES[i][0];card.style.background=COLS[ci[i]]}
+function pointer(e){var t=e.touches?e.touches[0]:e;tx=t.clientX;ty=t.clientY;act=true;lastMove=performance.now();key=-1}
+cv.addEventListener('pointermove',pointer);cv.addEventListener('pointerdown',pointer);
+cv.addEventListener('touchmove',function(e){e.preventDefault();pointer(e)},{passive:false});
+cv.addEventListener('touchstart',function(e){pointer(e)},{passive:true});
+cv.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse'){act=false}});
+cv.addEventListener('keydown',function(e){var d={ArrowRight:1,ArrowLeft:-1,ArrowDown:cols,ArrowUp:-cols}[e.key];if(!d)return;e.preventDefault();var k=(key<0?(hov<0?0:hov):key)+d;key=Math.max(0,Math.min(N-1,k));tx=px[key];ty=py[key];act=true;lastMove=performance.now()});
+var qi=document.getElementById('q'),fd=document.getElementById('find'),clr=document.getElementById('clr');
+qi.addEventListener('input',function(){var v=qi.value.trim().toLowerCase();fd.classList.toggle('has',!!v);qre=v?v:null});
+clr.addEventListener('click',function(){qi.value='';qi.dispatchEvent(new Event('input'));qi.focus()});
+function drawText(t,x,y,sz){var fs=sz*.125,inner=sz*.82;ctx.font='700 '+fs+'px Caveat, cursive';
+ var ws=t.split(' '),lines=[],cur_='';
+ for(var k=0;k<ws.length;k++){var tr=cur_?cur_+' '+ws[k]:ws[k];if(ctx.measureText(tr).width>inner&&cur_){lines.push(cur_);cur_=ws[k]}else cur_=tr}
+ if(cur_)lines.push(cur_);var lh=fs*1.02,max=Math.floor(inner/lh);
+ if(lines.length>max){lines=lines.slice(0,max);lines[max-1]=lines[max-1].replace(/\s+\S*$/,'')+'…'}
+ var y0=y-(lines.length-1)*lh/2;ctx.fillStyle='#2a2733';ctx.textAlign='center';ctx.textBaseline='middle';
+ for(var j=0;j<lines.length;j++)ctx.fillText(lines[j],x,y0+j*lh)}
+var t0=performance.now();
+function frame(now){
+ var idle=!act||(now-lastMove>5000&&!reduce&&key<0&&false);
+ if(!act&&!reduce){var tt=(now-t0)/1000;tx=W*(.5+.36*Math.sin(tt*.35));ty=H*(.5+.3*Math.sin(tt*.27+1.3))}
+ else if(!act&&reduce){tx=W*.5;ty=H*.5}
+ lx+=(tx-lx)*.2;ly+=(ty-ly)*.2;
+ /* nearest note */
+ var c0=Math.max(0,Math.min(cols-1,(lx/cw)|0)),r0=Math.max(0,Math.min(rows-1,(ly/ch)|0)),best=-1,bd=1e9;
+ for(var rr_=r0-1;rr_<=r0+1;rr_++)for(var cc=c0-1;cc<=c0+1;cc++){if(rr_<0||cc<0||cc>=cols)continue;var i=rr_*cols+cc;if(i>=N)continue;var dx=px[i]-lx,dy=py[i]-ly,d=dx*dx+dy*dy;if(d<bd){bd=d;best=i}}
+ if(best!==hov){hov=best;setCard(hov)}
+ var rad=R(),b=base(),K=2.7,order=[],big=[];
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+ for(var i=0;i<N;i++){
+  var dx=px[i]-lx,dy=py[i]-ly,d2=dx*dx+dy*dy,f=1;
+  if(d2<rad*rad*5){f=1+(K-1)*Math.exp(-d2/(rad*rad))}
+  if(i===hov)f=Math.max(K+1.7,120/b);
+  var a=1;if(qre){var m=NOTES[i][0].toLowerCase().indexOf(qre)>=0;a=m?1:.16;if(m)f*=1.12}
+  cur[i]+=(f-cur[i])*.2;hit[i]=a;
+  if(cur[i]<1.08)drawNote(i,b,a);else big.push(i);
+ }
+ big.sort(function(p,q){return cur[p]-cur[q]});
+ for(var k=0;k<big.length;k++)drawNote(big[k],b,hit[big[k]],true);
+ requestAnimationFrame(frame)}
+function drawNote(i,b,a,withText){var sz=b*cur[i],ci_=ci[i];
+ var half=(SZ+PAD*2)/SZ*sz/2;if(a<1)ctx.globalAlpha=a;
+ var r=rot[i]*(1-Math.min(1,(cur[i]-1)/2)),cs=Math.cos(r)*dpr,sn=Math.sin(r)*dpr;
+ ctx.setTransform(cs,sn,-sn,cs,px[i]*dpr,py[i]*dpr);
+ ctx.drawImage(half<34?SM[ci_]:SP[ci_],-half,-half,half*2,half*2);
+ if(withText&&sz>74)drawText(NOTES[i][0],0,0,sz);
+ if(a<1)ctx.globalAlpha=1}
+function start(){layout();setCard(0);txt.textContent=NOTES[0][0];requestAnimationFrame(frame)}
+addEventListener('resize',function(){layout()});
+var go=function(){start()};
+if(document.fonts&&document.fonts.load){Promise.race([document.fonts.load('700 20px Caveat'),new Promise(function(r){setTimeout(r,1500)})]).then(go,go)}else go();
+})();
+</script>
+<script src="../../assets/portal-link.js"></script>
+</body></html>

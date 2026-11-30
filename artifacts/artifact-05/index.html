@@ -1,0 +1,272 @@
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>The Discovery Landscape</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* Layout: tall scroll track drives a sticky full-screen SVG. Each picture contains a screen or frame; scrolling dives into it and the next picture takes over. Dark letterbox, single look by design. */
+:root{color-scheme:light;--ink:#2b2350;--muted:#6b6490;--card:#fffaf0;--plum:#6b4de6;--coral:#ff6b6b;--amber:#ffae2b;
+  --display:'Fredoka','Nunito',system-ui,sans-serif;--body:'Nunito',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#1b1840;color:var(--ink);font-family:var(--body)}
+#track{height:1500vh;position:relative}
+#stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#1b1840}
+#svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.chip{position:absolute;background:var(--card);border:2px solid var(--ink);border-radius:999px;box-shadow:0 4px 0 var(--ink);font:600 15px var(--display);padding:7px 15px}
+#brand{left:max(16px,env(safe-area-inset-left,0px));top:max(12px,env(safe-area-inset-top,0px))}
+#cap{left:max(16px,env(safe-area-inset-left,0px));bottom:calc(56px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:2px;border-radius:20px;padding:9px 16px;max-width:min(70vw,420px)}
+#cap b{font:700 11px var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--plum)}
+#cap span{font:600 20px/1.15 var(--display)}
+#cap em{font:700 13px var(--body);font-style:normal;color:#a8326f}
+#evb{right:max(16px,env(safe-area-inset-right,0px));bottom:calc(56px + env(safe-area-inset-bottom,0px));cursor:pointer;font:700 14px var(--body);background:var(--ink);color:#fff;box-shadow:none}
+#evb[aria-pressed="true"]{background:var(--coral)}
+#ev{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(104px + env(safe-area-inset-bottom,0px));width:min(92vw,520px);max-height:62vh;overflow:auto;background:var(--card);border:2px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:14px 18px;display:none}
+#ev.on{display:block}
+#ev h2{margin:2px 0 8px;font:700 24px/1.1 var(--display)}
+#ev h3{margin:12px 0 4px;font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:#a8326f}
+#ev h3.l{color:#1c6cc4}
+#ev ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+#ev li{font:600 14px/1.4 var(--body);padding-left:16px;position:relative}
+#ev li::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:50%;background:#a8326f}
+#ev ul.l li::before{background:#1c6cc4}
+#ev .pg{color:var(--muted);font-weight:700;font-size:12.5px;white-space:nowrap}
+#ev .note{font:600 12px/1.4 var(--body);color:var(--muted);margin-top:10px}
+.over{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,620px);text-align:center;background:var(--card);border:2px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink);padding:20px 24px;opacity:0;pointer-events:none;transition:opacity .3s}
+.over.on{opacity:1}
+.over h1{margin:0 0 6px;font:700 clamp(24px,4vw,36px)/1.1 var(--display);text-wrap:balance}
+.over p{margin:0 0 6px;font:600 15px/1.5 var(--body)}
+.over .q{font:600 clamp(18px,2.4vw,24px)/1.35 var(--display)}
+.over small{display:block;font:600 12px/1.4 var(--body);color:var(--muted);margin-top:8px}
+.hint{font:700 13px var(--body);color:var(--plum)}
+#dots{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:7px;background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:7px 12px}
+#dots button{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:#fff;padding:0;cursor:pointer}
+#dots button[aria-current="true"]{background:var(--coral)}
+button:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+@media (max-width:700px){#cap{bottom:calc(100px + env(safe-area-inset-bottom,0px));max-width:62vw}#evb{bottom:calc(100px + env(safe-area-inset-bottom,0px))}#ev{bottom:calc(148px + env(safe-area-inset-bottom,0px))}}
+</style></head><body>
+<div id="track"><div id="stage">
+<svg id="svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A chain of illustrated scenes. Each contains a screen or frame that you scroll into to reach the next stage of discovering an unfamiliar cuisine."></svg>
+<div class="chip" id="brand">The Discovery Landscape</div>
+<div class="chip" id="cap" aria-live="polite"><b id="capn"></b><span id="capt"></span><em id="capb"></em></div>
+<button class="chip" id="evb" aria-pressed="false">Evidence</button>
+<section id="ev" aria-live="polite"></section>
+<section class="over on" id="intro"><h1>Follow one meal decision</h1><p>Each picture has a screen or frame in it. Scroll to dive in and find the next stage.</p><p class="hint">&darr; Scroll to start</p></section>
+<section class="over" id="outro"><div class="q">People may not always avoid unfamiliar regional food because they dislike it. Sometimes, they may simply not have had the right introduction.</div><small>"Regional Indian Food: Losing on Discovery, Not Taste", Section 9. Icons: Twemoji by Twitter, CC-BY 4.0. The pictures show themes from 34 interviews (not representative) and the literature. Placing themes on stages is our reading of the paper, not a count of people.</small></section>
+<div id="dots" role="group" aria-label="Jump to a stage"></div>
+</div></div>
+<script src="emoji.js"></script>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',INK='#2b2350',R=5,PW=1600/R,PH=900/R;
+var STOPS=[
+{n:"Trigger",act:"Wants to eat something different",bar:"Defaults to habitual choices",route:"Both routes start here",
+ iv:[["Home food is described as normal, comforting and familiar, while eating out is linked to wanting something different","pp. 38, 40, 42, 44–46, 48"],["When hungry, tired or overwhelmed by choices, people described going back to familiar options","pp. 53, 55"]],
+ lit:["A familiar dish brings expectations about flavour, portion size and enjoyment. Food choice research (Furst et al., 1996; Steptoe et al., 1995) lists familiarity, price, sensory appeal and convenience."]},
+{n:"Discovery",act:"Encounters a new cuisine",bar:"Limited or irregular exposure",route:"Digital route: reels and feeds",
+ iv:[["Food was found on Instagram and through reels, often before any search, and places were saved for later","pp. 2–11"],["Food seen several times felt familiar. Sushi, ramen and tacos were already recognised","pp. 35–41, 50, 52"],["Regional food was described as appearing less consistently in feeds. This is reported experience, not a measure of visibility","pp. 35–41, 50, 52"]],
+ lit:["Visual exposure can build recognition and desire (Spence et al., 2016; Ares et al., 2022; Nandwani et al., 2025). Repeated exposure can reduce neophobia (Pliner et al., 1993)."]},
+{n:"Information search",act:"Looks up dishes and restaurants",bar:"Unfamiliar terminology",route:"Digital and traditional routes",
+ iv:[["Menus were checked before visiting. People wanted to know what unfamiliar dish names meant","pp. 17, 27–30"],["Uncertainty about ingredients, taste, spice level, sweetness and texture. Simple sensory descriptions were wanted","pp. 27–30"],["'Traditional', 'authentic' and 'home-style' did not say what the food would be like. Knowing the region and story made a dish more interesting","pp. 31–32"]],
+ lit:["Information can affect willingness to try novel food, but not the same way for every food or person (Pelchat & Pliner, 1995; Martins et al., 1997)."]},
+{n:"Comparison",act:"Evaluates available dining options",bar:"Difficulty predicting the experience",route:"Digital route and traditional route meet",
+ iv:[["Reviews were read before ordering. Detailed, balanced reviews and genuine reactions felt more believable than universal praise or sponsored promotion","pp. 12–15, 33–36"],["Disappointment when food looked better online than in person, and lost trust when photos were misleading","pp. 12–15"],["More comfortable when a friend who knows their taste had already tried the place","pp. 18–19"]],
+ lit:["Cultural familiarity and menu framing affect acceptance of ethnic food and perceived risk (2015 study). Individual traits matter too (Choe & Cho, 2011)."]},
+{n:"Decision",act:"Chooses whether to try the cuisine",bar:"Financial and sensory uncertainty",route:"The routes meet at the table",
+ iv:[["More reluctant to experiment when a meal was expensive. Portions should feel proportionate to the price","pp. 16, 24–25"],["Hunger was a reason to avoid the risk of a disappointing meal","pp. 16, 24–25"],["Some groups chose what everyone knows, such as pizza. Others found trying new things easier with friends and sharing","pp. 20–23"]],
+ lit:["People weigh familiarity, price and sensory appeal, not taste alone. Perceived risk can discourage unfamiliar food (2015 study)."]},
+{n:"Preparation",act:"Plans the visit or order",bar:"Limited dietary or practical information",route:"Practical constraints",
+ iv:[["Distance was a reason not to go, and nearby places were chosen","pp. 51, 53, 55"],["Too many options could confuse people and lead them back to familiar choices","pp. 51, 53, 55"],["Even with exposure and information, people may not go if it takes too much time, travel, money or effort","Section 5.7"]],
+ lit:["No dedicated source. The paper treats convenience as one of the food choice factors in Section 2.1 and as a practical limit on curiosity in Section 5.7."]},
+{n:"Core experience",act:"Orders and consumes the food",bar:"Lack of guidance",route:"Traditional route: people who introduce food",
+ iv:[["Some notes describe trying more new things with friends and finding unfamiliar food more enjoyable when shared","pp. 22–23"],["Sharing reduces the commitment of ordering a dish alone, because several options can be tried together","pp. 22–23"],["Requests to try a small portion first, and to taste before ordering a full plate","p. 26"]],
+ lit:["Seeing another person eat unfamiliar food can reduce neophobia (Hobden & Pliner, 1995). Eating norms influence behaviour (Robinson et al., 2014; Higgs, 2015)."]},
+{n:"Completion",act:"Evaluates the meal",bar:"Unclear expectations",route:"After the first taste",
+ iv:[["A restaurant with a clear regional focus was described as a possible way to understand what people from that region eat","pp. 43, 47, 49, 54, 56"],["Some notes prefer keeping recipes and traditional taste while making discovery feel contemporary","p. 57"]],
+ lit:["Positive experiences and exposure can reduce neophobia (Pliner et al., 1993; narrative review, 2023). The paper notes no pilot yet shows whether a guided tasting improves confidence."]},
+{n:"Follow-up",act:"Reflects on what was experienced",bar:"Limited information retention",route:"Digital route: saved posts",
+ iv:[["Notes about saving restaurants and reels for later suggest people already use reminders for future food decisions","p. 5"],["Repeated exposure also appears in accounts of familiarity","pp. 6–7, 52"]],
+ lit:["Cultural and experiential motives shape local food exploration (Kim, Eves & Scarles, 2009; Kim & Eves, 2012)."]},
+{n:"Return",act:"Decides whether to explore again",bar:"No clear next opportunity",route:"Back to the start of both routes",
+ iv:[["A tasting record is a proposed extension of these saving habits. The interviews do not show that it works","Section 6.5"],["Modernising discovery does not have to change the food itself","p. 57"]],
+ lit:["A single positive experience may stay isolated unless people can remember and build on it (Insight 5)."]}
+];
+
+/* ---------- build the world ---------- */
+var svg=document.getElementById('svg');var defs=el('defs',{},svg);
+function el(t,a,p,txt){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+function g(p,x,y,s,extra){return el('g',{transform:'translate('+(x||0)+' '+(y||0)+')'+(s&&s!==1?' scale('+s+')':''),opacity:extra==null?1:extra},p)}
+function rect(p,x,y,w,h,f,r,sw){return el('rect',{x:x,y:y,width:w,height:h,rx:r||0,fill:f,stroke:sw===0?'none':INK,'stroke-width':sw==null?5:sw,'stroke-linejoin':'round'},p)}
+function ell(p,x,y,rx,ry,f,sw){return el('ellipse',{cx:x,cy:y,rx:rx,ry:ry,fill:f,stroke:sw===0?'none':INK,'stroke-width':sw==null?5:sw},p)}
+function circ(p,x,y,r,f,sw){return ell(p,x,y,r,r,f,sw)}
+function path(p,d,f,sw,stroke){return el('path',{d:d,fill:f||'none',stroke:stroke||INK,'stroke-width':sw==null?5:sw,'stroke-linecap':'round','stroke-linejoin':'round'},p)}
+function poly(p,pts,f,sw){return el('polygon',{points:pts,fill:f,stroke:INK,'stroke-width':sw==null?5:sw,'stroke-linejoin':'round'},p)}
+function text(p,x,y,t,sz,f,anc){return el('text',{x:x,y:y,'font-size':sz,fill:f||INK,'text-anchor':anc||'middle','font-family':'Fredoka,Nunito,sans-serif','font-weight':'700'},p,t)}
+function star(p,x,y,r,f){var pts=[];for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;pts.push((x+Math.cos(a)*rr)+','+(y+Math.sin(a)*rr))}return poly(p,pts.join(' '),f||'#ffd54a',4)}
+function heart(p,x,y,s){return emo(p,'2764',x,y,34*(s||1))}
+function qm(p,x,y,s){return emo(p,'2753',x,y,56*(s||1))}
+function face(p,x,y,r,mood,skin){var gg=g(p,x,y);circ(gg,0,0,r,skin||'#f2b48d',5);var e=r*.34,ey=-r*.12;
+  circ(gg,-e,ey,r*.08,INK,0);circ(gg,e,ey,r*.08,INK,0);
+  if(mood==='sad')path(gg,'M'+(-r*.3)+' '+(r*.5)+' Q0 '+(r*.2)+' '+(r*.3)+' '+(r*.5),null,4);
+  else if(mood==='wow'){ell(gg,0,r*.42,r*.2,r*.26,'#7a2b3a',4)}
+  else if(mood==='sleep'){path(gg,'M'+(-e-8)+' '+ey+' h16',null,4);path(gg,'M'+(e-8)+' '+ey+' h16',null,4);path(gg,'M'+(-r*.2)+' '+(r*.45)+' h'+(r*.4),null,4)}
+  else path(gg,'M'+(-r*.32)+' '+(r*.3)+' Q0 '+(r*.62)+' '+(r*.32)+' '+(r*.3),null,4);
+  return gg}
+function person(p,x,y,col,s,mood,hair){var gg=g(p,x,y,s||1);path(gg,'M-24 44 Q-24 -4 0 -4 Q24 -4 24 44 Z',col,5);face(gg,0,-30,21,mood);path(gg,'M-20 -36 Q0 -62 20 -36 Q10 -48 -20 -36',hair||INK,5);return gg}
+var holder=el('g',{},defs);try{holder.innerHTML=Object.keys(EMO).map(function(c){return '<symbol id="e'+c+'" viewBox="0 0 36 36">'+EMO[c]+'</symbol>'}).join('')}catch(e){}
+function emo(p,c,x,y,size,op){return el('use',{href:'#e'+c,x:x-size/2,y:y-size/2,width:size,height:size,opacity:op==null?1:op},p)}
+var DK={sushi:'1f363',ramen:'1f35c',taco:'1f32e',pizza:'1f355',reg:'1f35b',plain:'1f35a'};
+function dish(p,x,y,s,kind){var gg=g(p,x,y,1);emo(gg,DK[kind||'reg'],0,0,92*(s||1));return gg}
+function steam(p,x,y,s){var gg=g(p,x,y,s||1);[-14,0,14].forEach(function(o,i){path(gg,'M'+o+' 0 q-10 -14 0 -28 q10 -14 0 -28',null,4,'#ffffffaa')});return gg}
+function sparkles(p,x,y,s,n){var gg=g(p,x,y,1);for(var i=0;i<(n||5);i++){var a=i/(n||5)*6.28;emo(gg,'2728',Math.cos(a)*50*(s||1),Math.sin(a)*40*(s||1),30+(i%2)*14)}return gg}
+function bubble(p,x,y,w,h,f,tx,ty){var gg=g(p,x,y);rect(gg,0,0,w,h,f||'#fff',h/2.4,5);poly(gg,(tx||w*.3)+','+(h-2)+' '+((tx||w*.3)-14)+','+(h+(ty||26))+' '+((tx||w*.3)+22)+','+(h-2),f||'#fff',5);rect(gg,(tx||w*.3)-12,h-9,32,12,f||'#fff',0,0);return gg}
+
+/* ---- portals ---- */
+var PORT=[{x:760,y:330},{x:820,y:360},{x:1100,y:500},{x:1140,y:440},{x:1140,y:200},{x:1180,y:260},{x:620,y:110},{x:1000,y:560},{x:1050,y:300}];
+var N=10,scenes=[],wraps=[];
+function bg(p,f){return rect(p,-4,-4,1608,908,f,0,0)}
+function portal(p,k,deco){var P=PORT[k];
+  el('clipPath',{id:'pcl'+k},defs).appendChild(el('rect',{x:P.x,y:P.y,width:PW,height:PH},defs));
+  rect(p,P.x,P.y,PW,PH,'#1b1840',0,0);
+  var w=el('g',{'clip-path':'url(#pcl'+k+')'},p);el('use',{href:'#s'+(k+1),transform:'translate('+P.x+' '+P.y+') scale('+(1/R)+')'},w);wraps[k]=w;
+  rect(p,P.x,P.y,PW,PH,'none',0,6)}
+function ring(p,k){var P=PORT[k];var r=rect(p,P.x-10,P.y-10,PW+20,PH+20,'none',8,3);r.setAttribute('stroke','#ffae2b');r.setAttribute('stroke-dasharray','12 10');r.setAttribute('class','pulse')}
+
+function S(k,fn){var s=el('g',{id:'s'+k},defs);fn(s);scenes[k]=s}
+
+/* 0 Trigger */
+S(0,function(p){bg(p,'#ffe0b8');rect(p,-4,640,1608,270,'#d9a066',0,0);path(p,'M-4 640 H1604',null,5);
+  rect(p,1180,110,260,300,'#1f2a6b',10,6);emo(p,'1f319',1330,200,90);star(p,1250,180,9,'#fff');star(p,1380,300,8,'#fff');star(p,1260,330,7,'#fff');path(p,'M1310 110 V410 M1180 260 H1440',null,6);
+  rect(p,100,420,780,290,'#6b4de6',70,6);rect(p,100,560,780,150,'#8466f0',44,6);
+  person(p,430,545,'#ff6b6b',4.4,'wow');emo(p,'1f924',430,330,110);
+  bubble(p,60,30,560,260,'#fff',200,40);circ(p,120,320,14,'#fff',4);circ(p,92,352,9,'#fff',4);
+  dish(p,200,150,2.2,'plain').setAttribute('opacity','.4');text(p,200,240,'the usual',30,'#8a82ad');
+  text(p,330,170,'→',70,'#8a82ad');
+  dish(p,470,150,2.6,'reg');sparkles(p,470,150,2.3,6);emo(p,'2753',580,60,60);
+  path(p,'M520 520 Q640 560 740 520',null,26,'#f2b48d');path(p,'M520 520 Q640 560 740 520',null,5);
+  var P=PORT[0];rect(p,P.x-24,P.y-24,PW+48,PH+48,'#2b2350',26,6);portal(p,0);ring(p,0);emo(p,'1f4f1',P.x+PW+40,P.y-50,60)});
+
+/* 1 Discovery */
+S(1,function(p){bg(p,'#1b1840');
+  var items=['sushi','ramen','taco','pizza','ramen','sushi','taco','pizza','sushi','taco','ramen'],cols=['#ffd9b0','#bfe6ff','#ffc9de','#d9ccff','#c8f2dd','#fff0a8'],n=0;
+  for(var r=0;r<3;r++)for(var c=0;c<4;c++){var x=100+c*360,y=130+r*230;
+    if(r===1&&c===2){continue}
+    var it=items[n],cl=cols[n%6];n++;rect(p,x,y,PW,PH,cl,22,5);dish(p,x+PW/2,y+PH/2,1.5,it);heart(p,x+PW-34,y+30,.9);
+    poly(p,(x+24)+','+(y+16)+' '+(x+24)+','+(y+44)+' '+(x+48)+','+(y+30),'#fff',3)}
+  var P=PORT[1];rect(p,P.x-8,P.y-8,PW+16,PH+16,'#ffd54a',26,6);portal(p,1);emo(p,'1f516',P.x+PW-30,P.y-8,64);
+  text(p,800,70,'Reels and saved posts',34,'#d9ccff');
+  ring(p,1)});
+
+/* 2 Information search */
+S(2,function(p){bg(p,'#fff3da');
+  ell(p,440,700,340,100,'#fff',6);dish(p,440,560,4.4,'reg');steam(p,300,430,2);steam(p,470,410,2.2);steam(p,610,440,1.8);
+  rect(p,130,100,650,130,'#fff',20,5);path(p,'M170 170 q22 -40 44 0 t44 0 t44 0 t44 0 t44 0 t44 0 t44 0 t44 0 t44 0',null,6);emo(p,'2753',130,100,70);emo(p,'2753',780,100,70);
+  [[930,170,'1f336','spicy?'],[1180,160,'1f36c','sweet?'],[1430,170,'1f968','crunchy?']].forEach(function(b){circ(p,b[0],b[1],78,'#fff',5);emo(p,b[2],b[0],b[1]-6,92);text(p,b[0],b[1]+112,b[3],28);qm(p,b[0]+50,b[1]-56,.7)});
+  circ(p,930,420,0,'#fff',0);rect(p,800,330,0,0,'#fff',0,0);
+  emo(p,'1fad9',830,380,110);qm(p,880,330,.8);text(p,830,455,'inside?',28);
+  var P=PORT[2];[0,1,2,3,4].forEach(function(i){emo(p,'2b50',P.x+36+i*72,P.y-44,56,i<4?1:.25)});
+  rect(p,P.x-14,P.y-14,PW+28,PH+28,'#fff',22,6);portal(p,2);ring(p,2)});
+
+/* 3 Comparison */
+S(3,function(p){bg(p,'#d9efff');
+  var pol=g(p,120,130);pol.setAttribute('transform','translate(120 130) rotate(-5)');rect(pol,0,0,380,430,'#fff',12,5);rect(pol,24,24,332,290,'#fff4d6',8,4);dish(pol,190,170,3.0,'reg');sparkles(pol,190,160,2.8,6);heart(pol,320,60,1.6);emo(pol,'1f4f8',60,60,56);text(pol,190,375,'online',34,'#6b6490');
+  text(p,590,380,'≠',120,'#ff6b6b');
+  ell(p,720,560,150,52,'#fff',5);dish(p,720,520,2.2,'reg').setAttribute('opacity','.55');emo(p,'1f61e',720,330,110);text(p,720,650,'in person',34,'#6b6490');
+  person(p,260,830,'#27b8a8',3.2,'smile');bubble(p,330,620,300,150,'#fff',60,20);emo(p,'1f44d',420,695,90);heart(p,540,690,1.8);
+  rect(p,1090,90,420,590,'#fff',24,6);[0,1,2].forEach(function(i){path(p,'M1130 '+(160+i*60)+' q18 -26 36 0 t36 0 t36 0',null,5);rect(p,1330,(140+i*60),130,38,'#ffe29a',19,4);text(p,1395,(167+i*60),'₹'.repeat(i+1),24)});
+  var P=PORT[3];rect(p,P.x-14,P.y-14,PW+28,PH+28,'#fff',18,5);portal(p,3);ring(p,3)});
+
+/* 4 Decision */
+S(4,function(p){bg(p,'#bfe0ff');ell(p,300,1000,700,360,'#8ed99a',0);ell(p,1400,1000,520,380,'#8ed99a',0);
+  rect(p,-4,520,520,400,'#7bd389',0,6);rect(p,1090,520,520,400,'#7bd389',0,6);rect(p,516,640,580,300,'#58a6ff',0,0);
+  for(var i=0;i<9;i++){var gg=g(p,540+i*58,500+Math.sin(i*.9)*10);gg.setAttribute('transform','translate('+(540+i*58)+' '+(500+Math.sin(i*.9)*10)+') rotate('+(Math.sin(i*1.3)*6)+')');rect(gg,0,0,50,22,'#d9a066',4,4)}
+  path(p,'M516 470 Q800 520 1090 470',null,5);
+  person(p,330,520,'#ff6b6b',3.6,'sad');
+  emo(p,'1fa99',150,330,100);text(p,150,410,'₹ money',26);emo(p,'1f924',470,330,100);text(p,470,410,'hungry',26);
+  dish(p,1380,620,3.2,'reg');var tg=g(p,1380,470);rect(tg,-70,-24,140,48,'#ffe29a',24,5);text(tg,0,8,'₹₹₹',28);
+  [[130,190],[250,170],[370,190]].forEach(function(f,i){person(p,f[0],f[1]+30,['#27b8a8','#ffae2b','#a58bff'][i],1.5,'smile')});
+  bubble(p,60,40,500,100,'#fff',60,0);dish(p,310,92,1.0,'pizza');text(p,420,108,'pizza?',34,INK);
+  var P=PORT[4];path(p,'M'+(P.x+30)+' 0 V'+P.y+' M'+(P.x+PW-30)+' 0 V'+P.y,null,6);rect(p,P.x-12,P.y-12,PW+24,PH+24,'#d9a066',18,6);portal(p,4);ring(p,4);
+  var sm=g(p,P.x+PW/2,P.y-40);rect(sm,-80,-22,160,40,'#fff',20,4);text(sm,0,6,'a small taste',22)});
+
+/* 5 Preparation */
+S(5,function(p){bg(p,'#e8f5d8');
+  ell(p,820,720,520,70,'#bfe0ff',0);
+  path(p,'M0 600 Q400 520 800 620 T1600 560',null,60,'#fff');path(p,'M300 0 Q360 400 220 900',null,50,'#fff');path(p,'M1000 0 Q900 400 1100 900',null,50,'#fff');
+  emo(p,'1f3e0',190,760,150);emo(p,'1f634',330,800,100);
+  [[450,570,'pizza'],[560,720,'taco'],[380,420,'ramen']].forEach(function(c){circ(p,c[0],c[1],40,'#fff',5);dish(p,c[0],c[1],.6,c[2])});
+  [[700,380],[780,520],[640,260],[900,330],[860,170],[560,170],[960,560]].forEach(function(c){emo(p,'1f4cd',c[0],c[1],64)});
+  text(p,760,90,'too many choices',30,'#6b6490');
+  path(p,'M240 740 C600 780 900 700 1130 520',null,8,'#ff6b6b');p.lastChild.setAttribute('stroke-dasharray','2 22');
+  emo(p,'1f552',640,790,84);text(p,750,805,'far away',28);
+  rect(p,1110,100,430,440,'#ffd9c2',16,6);var P=PORT[5];
+  for(var i=0;i<8;i++)poly(p,(1110+i*54)+',100 '+(1164+i*54)+',100 '+(1164+i*54)+',150 '+(1110+i*54)+',150',i%2?'#fff':'#ff6b6b',4);
+  rect(p,P.x-12,P.y-12,PW+24,PH+24,'#d9a066',10,6);portal(p,5);ring(p,5);
+  rect(p,1340,458,110,82,'#6b4de6',10,5)});
+
+/* 6 Core experience */
+S(6,function(p){bg(p,'#ffd9c2');rect(p,-4,640,1608,270,'#c98a58',0,0);path(p,'M-4 640 H1604',null,5);
+  var P=PORT[6];rect(p,P.x-18,P.y-18,PW+36,PH+36,'#c98a58',10,6);portal(p,6);ring(p,6);
+  rect(p,150,620,1300,60,'#d9a066',20,6);
+  [[330,640],[520,646],[700,640],[880,646],[1060,640]].forEach(function(d,i){dish(p,d[0],d[1],.9,['reg','sushi','reg','taco','reg'][i])});steam(p,520,590,1.2);steam(p,880,590,1.2);
+  person(p,340,560,'#ff6b6b',3.6,'smile');
+  circ(p,500,462,10,'#ccc',4);path(p,'M420 520 l70 -50',null,8);
+  person(p,1000,560,'#27b8a8',3.6,'smile');bubble(p,1060,290,360,180,'#fff',50,30);dish(p,1170,385,1.3,'reg');emo(p,'1f449',1300,385,70);heart(p,1370,330,1.6);
+  person(p,1300,570,'#ffae2b',3.2,'wow');sparkles(p,360,380,1.2,5);0});
+
+/* 7 Completion */
+S(7,function(p){bg(p,'#ffefb0');
+  for(var i=0;i<16;i++){var a=i/16*6.28,gg=g(p,520,470);poly(gg,'0,0 '+(Math.cos(a-.12)*900)+','+(Math.sin(a-.12)*900)+' '+(Math.cos(a+.12)*900)+','+(Math.sin(a+.12)*900),i%2?'#ffe08a':'#ffd36b',0)}
+  face(p,520,500,190,'wow');path(p,'M410 640 l-60 40',null,10);circ(p,330,700,20,'#ccc',5);
+  sparkles(p,520,500,4.6,8);
+  emo(p,'1f443',170,230,110);text(p,170,320,'smell',30);emo(p,'1f445',860,230,110);text(p,860,320,'taste',30);emo(p,'1f968',160,600,110);text(p,160,690,'crunch',30);
+  dish(p,1000,150,2.2,'reg');emo(p,'1f60b',1200,150,100);
+  var P=PORT[7];rect(p,P.x-24,P.y-24,PW+48,PH+48,'#2b2350',26,6);portal(p,7);ring(p,7)});
+
+/* 8 Follow-up */
+S(8,function(p){bg(p,'#e6ddff');rect(p,-4,720,1608,190,'#c9b6ff',0,0);path(p,'M-4 720 H1604',null,5);
+  var nb=g(p,120,200);nb.setAttribute('transform','translate(120 200) rotate(-4)');rect(nb,0,0,520,460,'#fff',16,6);for(var i=0;i<4;i++){dish(nb,90,(90+i*95),.7,['reg','ramen','reg','taco'][i]);path(nb,'M150 '+(100+i*95)+' h200',null,5,'#cfc6ee');emo(nb,'2705',420,(90+i*95),60)}
+  rect(nb,-20,40,40,380,'#6b4de6',8,5);text(nb,260,-14,'next time',30,'#6b4de6');
+  [[760,150],[900,220],[800,330],[950,430]].forEach(function(b,i){var c=g(p,b[0],b[1]);c.setAttribute('transform','translate('+b[0]+' '+b[1]+') rotate('+(i*7-10)+')');rect(c,0,0,170,110,['#fff0a8','#bfe6ff','#ffc9de','#c8f2dd'][i],14,5);dish(c,85,56,.9,['reg','ramen','reg','taco'][i]);emo(c,'1f516',148,16,46)});
+  var P=PORT[8];
+  rect(p,P.x-24,P.y-24,PW+48,PH+48,'#2b2350',20,6);portal(p,8);ring(p,8);
+  heart(p,1380,640,2);heart(p,1440,560,1.3);text(p,1100,700,'saved for later',30,'#6b4de6')});
+
+/* 9 Return */
+S(9,function(p){bg(p,'#c8f0d0');
+  var dests=[[240,190,'sushi','#ffd9b0'],[520,120,'reg','#d9ccff'],[800,90,'ramen','#fff0a8'],[1080,120,'reg','#bfe6ff'],[1360,190,'taco','#ffc9de']];
+  dests.forEach(function(d){path(p,'M800 840 Q'+((800+d[0])/2)+' '+((840+d[1])/2+60)+' '+d[0]+' '+(d[1]+90),null,46,'#fff0c9');path(p,'M800 840 Q'+((800+d[0])/2)+' '+((840+d[1])/2+60)+' '+d[0]+' '+(d[1]+90),null,4)});
+  dests.forEach(function(d){var s=g(p,d[0],d[1]);rect(s,-8,40,16,90,'#d9a066',3,4);rect(s,-80,-30,160,80,d[3],14,5);dish(s,0,10,1.0,d[2])});
+  person(p,800,780,'#ff6b6b',3.4,'smile');qm(p,860,640,1.3);text(p,1010,690,'what next?',34,'#2b6b3a');
+  emo(p,'1f3e0',1450,700,130);path(p,'M1000 840 Q1200 880 1380 780',null,6);p.lastChild.setAttribute('stroke-dasharray','2 18');text(p,1450,790,'start again',26,'#2b6b3a')});
+
+/* ---- camera ---- */
+var cam=el('g',{'clip-path':'url(#frame)'},svg);el('clipPath',{id:'frame'},defs).appendChild(el('rect',{x:0,y:0,width:1600,height:900},defs));
+var use=el('use',{href:'#s0'},cam);
+var track=document.getElementById('track'),reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var cur=0,tgt=0,lastK=-1,shown=-1;
+function sm(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+function pos(){var m=track.offsetHeight-innerHeight;return Math.max(0,Math.min(1,scrollY/m))*(N-1+.7)}
+function apply(ps){ps=Math.min(ps,N-1);var k=Math.min(N-1,Math.floor(ps)),u=ps-k,z=k>=N-1?0:sm((u-.25)/.7);if(z>.9995&&k<N-1){k++;z=0}
+  if(k!==lastK){use.setAttribute('href','#s'+k);for(var i=0;i<wraps.length;i++)if(wraps[i])wraps[i].style.display=(i===k||i===k+1)?'':'none';lastK=k}
+  var s=Math.pow(R,z);var tx=0,ty=0;
+  if(k<N-1){var P=PORT[k],cx=P.x+PW/2,cy=P.y+PH/2,qx=(R*cx-800)/(R-1),qy=(R*cy-450)/(R-1);tx=qx*(1-s);ty=qy*(1-s)}
+  use.setAttribute('transform','translate('+tx+' '+ty+') scale('+s+')');
+  var idx=z>.5?Math.min(N-1,k+1):k;if(idx!==shown){shown=idx;caption(idx)}
+  document.getElementById('intro').classList.toggle('on',ps<.12);
+  document.getElementById('outro').classList.toggle('on',ps>=N-1+.35);
+  var pr=document.getElementById('dots').children;for(var i=0;i<pr.length;i++)pr[i].setAttribute('aria-current',i===idx?'true':'false')}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function caption(i){var s=STOPS[i];document.getElementById('capn').textContent='Stage '+(i+1)+' of 10';document.getElementById('capt').textContent=s.n;document.getElementById('capb').textContent='Barrier: '+s.bar;
+  document.getElementById('ev').innerHTML='<h2>'+esc(s.n)+'</h2><h3>What the interviews described</h3><ul>'+s.iv.map(function(x){return '<li>'+esc(x[0])+' <span class="pg">('+esc(x[1])+')</span></li>'}).join('')+'</ul><h3 class="l">What the literature adds</h3><ul class="l">'+s.lit.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul><div class="note">Page numbers refer to the team\'s Insights presentation (Appendix C). Interview points are interview-derived, not verbatim, and are not counts of people.</div>'}
+document.getElementById('evb').addEventListener('click',function(){var on=document.getElementById('ev').classList.toggle('on');this.setAttribute('aria-pressed',on)});
+var db=document.getElementById('dots');
+for(var i=0;i<N;i++)(function(i){var b=document.createElement('button');b.setAttribute('aria-label','Go to stage '+(i+1)+': '+STOPS[i].n);b.addEventListener('click',function(){var m=track.offsetHeight-innerHeight;window.scrollTo({top:m*(i/(N-1+.7)),behavior:reduce?'auto':'smooth'})});db.appendChild(b)})(i);
+function loop(){tgt=pos();cur+=(tgt-cur)*(reduce?1:.12);if(Math.abs(tgt-cur)<.0004)cur=tgt;apply(cur);requestAnimationFrame(loop)}
+var st=document.createElementNS(NS,'style');st.textContent='.pulse{animation:pu 1.6s ease-in-out infinite}@keyframes pu{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.pulse{animation:none}}';svg.appendChild(st);
+try{var mm=/^#stage-(\d+)$/.exec(location.hash||'');if(mm){var n=+mm[1]-1;scrollTo(0,(track.offsetHeight-innerHeight)*(n/(N-1+.7)))}}catch(e){}
+cur=pos();caption(0);loop();
+})();
+</script>
+<script src="../../assets/portal-link.js"></script>
+</body></html>

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Regional Food Pop-up Stories</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap">
+<!-- three.js r128: served from a local copy when present (vendor/three.min.js), otherwise from cdnjs, the original source -->
+<script src="vendor/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<style>
+/* Layout: full-height column. A 3D stage fills the top; a cream story card sits underneath so text never covers the scene. Single look by design: warm storybook. */
+:root{color-scheme:light;
+  --sky1:#ffe9c7; --sky2:#ffd1d9; --sky3:#cfe8ff;
+  --card:#fffaf0; --ink:#2b2350; --muted:#6b6490; --line:#eadfc8;
+  --saffron:#ffae2b; --coral:#ff6b6b; --teal:#27b8a8; --plum:#6b4de6; --leaf:#7bd389;
+  --display:'Fredoka','Nunito',system-ui,sans-serif; --body:'Nunito',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(180deg,var(--sky3) 0%,var(--sky1) 55%,var(--sky2) 100%);color:var(--ink);font-family:var(--body);
+  display:flex;flex-direction:column;overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px 12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 2px 6px}
+.brand{font:600 15px var(--display);letter-spacing:.01em}
+.brand small{display:block;font:600 11px var(--body);color:var(--muted);letter-spacing:.07em;text-transform:uppercase}
+.snd{border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:700 12px var(--body);cursor:pointer}
+#stage{position:relative;flex:1 1 auto;min-height:260px;border-radius:22px;overflow:hidden;touch-action:pan-y}
+#stage canvas{display:block;width:100%;height:100%}
+#toast{position:absolute;left:50%;top:12px;transform:translate(-50%,-8px);max-width:min(92%,520px);background:var(--ink);color:#fff;border-radius:16px;
+  padding:10px 16px;font:600 14px/1.4 var(--body);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#hint{position:absolute;right:12px;bottom:10px;background:rgba(255,250,240,.9);border-radius:999px;padding:4px 12px;font:700 12px var(--body);color:var(--muted)}
+.card{margin-top:10px;background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:14px 18px 12px;box-shadow:0 6px 0 var(--ink);max-width:980px;width:100%;align-self:center}
+.meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pg{font:700 11px var(--body);letter-spacing:.09em;text-transform:uppercase;color:#fff;background:var(--plum);border-radius:999px;padding:3px 10px}
+h1{margin:0;font:700 clamp(20px,3.2vw,28px)/1.1 var(--display);text-wrap:balance}
+#txt{margin:8px 0 0;font:600 clamp(15px,2vw,18px)/1.5 var(--body);max-width:70ch;min-height:3em}
+#txt .lbl{display:inline-block;font:700 11px var(--body);letter-spacing:.08em;text-transform:uppercase;background:var(--saffron);color:var(--ink);border-radius:6px;padding:1px 8px;margin-right:6px}
+#txt p{margin:0 0 6px}
+#txt .ref{display:block;color:var(--muted);font:600 13px var(--body);margin-top:4px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+.btn{border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:14px;padding:9px 16px;font:700 14px var(--body);cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn.main{background:var(--saffron)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn[aria-pressed="true"]{background:var(--teal);color:#fff}
+button:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+.dots{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center}
+.dots button{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:#fff;padding:0;cursor:pointer}
+.dots button[aria-current="true"]{background:var(--coral)}
+.fine{margin:8px 0 0;font:600 11.5px/1.4 var(--body);color:var(--muted)}
+
+#stage{flex:1 1 auto;min-height:320px}
+.meta{position:absolute;left:16px;top:14px;z-index:3;pointer-events:none;flex-direction:column;align-items:flex-start;gap:6px}
+h1{font-size:clamp(28px,5vw,52px);color:var(--ink);text-shadow:0 3px 0 rgba(255,255,255,.7)}
+.bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:12px;background:rgba(255,250,240,.92);border:2px solid var(--ink);border-radius:22px;padding:8px 12px;box-shadow:0 5px 0 var(--ink);max-width:calc(100% - 24px)}
+.bar .btn{width:46px;height:42px;padding:0;font-size:20px;line-height:1}
+#gu{font:700 18px var(--display)}
+#notes{position:absolute;inset:auto 16px 86px 16px;z-index:4;max-width:560px;margin:0 auto;background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:12px 16px;box-shadow:0 5px 0 var(--ink)}
+#notes[hidden]{display:none}
+#notes #txt{min-height:0;margin:0;font-size:15px}
+.fine{margin:8px 0 0}
+#hint{display:none}
+
+.chip{display:flex;align-items:center;gap:10px;background:rgba(255,250,240,.92);border:2px solid var(--ink);border-radius:18px;padding:4px 12px 4px 4px;box-shadow:0 3px 0 var(--ink)}
+.chip img{width:46px;height:56px;object-fit:cover;object-position:50% 12%;border-radius:12px;background:#ffe9c7}
+.chip span{display:flex;flex-direction:column;line-height:1.15}.chip b{font:700 16px var(--display)}.chip i{font:600 11px var(--body);font-style:normal;color:var(--muted)}
+.chip .pg{margin-left:6px;flex-direction:row;font-size:11px}
+.bar .btn.wide{width:auto;padding:0 14px;font-size:13px;white-space:nowrap}
+#select{position:absolute;inset:0;z-index:6;overflow:auto;padding:18px 16px 24px;background:linear-gradient(180deg,#cfe8ff 0%,#ffe9c7 55%,#ffd1d9 100%);display:none}
+body.selecting #select{display:block}
+body.selecting .meta,body.selecting .bar,body.selecting #notes{display:none}
+#select h2{margin:4px 0 14px;text-align:center;font:700 clamp(24px,4vw,40px)/1.1 var(--display);text-wrap:balance}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:14px;max-width:1040px;margin:0 auto}
+.card2{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 8px 12px;background:var(--card);border:2px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);cursor:pointer;font-family:inherit;color:var(--ink);transition:transform .15s}
+.card2:hover,.card2:focus-visible{transform:translateY(-5px) rotate(-1deg)}
+.card2:active{transform:translateY(1px);box-shadow:0 2px 0 var(--ink)}
+.card2 .av{width:100%;aspect-ratio:260/320;border-radius:14px;background:linear-gradient(180deg,#fff4d6,#ffe0c2);overflow:hidden;display:flex}
+.card2 .av img{width:100%;height:100%;object-fit:cover}
+.card2 .nm{font:700 18px var(--display);margin-top:6px}.card2 .tg{font:700 11px var(--body);color:var(--muted);letter-spacing:.04em}
+.card2 .done{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;font:700 15px/26px var(--body);text-align:center;border:2px solid var(--ink)}
+.fine2{max-width:640px;margin:16px auto 0;text-align:center;font:600 12px/1.45 var(--body);color:var(--muted)}
+#hint{display:none}
+
+#cap{margin-top:10px;background:var(--card);border:2px solid var(--ink);border-radius:20px;padding:10px 16px 12px;box-shadow:0 5px 0 var(--ink);max-width:980px;width:100%;align-self:center;display:flex;gap:12px;align-items:flex-start}
+#cap .chap{flex:0 0 auto;font:700 11px var(--body);letter-spacing:.08em;text-transform:uppercase;background:var(--saffron);color:var(--ink);border-radius:8px;padding:3px 9px;margin-top:3px;white-space:nowrap}
+#cap p{margin:0;font:600 clamp(14px,1.9vw,17px)/1.45 var(--body);min-height:3.8em}
+body.selecting #cap{display:none}
+#select .sub{margin:-6px 0 14px;text-align:center;font:600 15px var(--body);color:var(--muted)}
+@media (max-width:560px){#cap{flex-direction:column;gap:4px;padding:8px 12px 10px}#cap p{min-height:5.8em;font-size:13.5px}}
+@media (max-width:560px){#grid{grid-template-columns:repeat(2,1fr);gap:10px}.chip b{font-size:14px}.chip .pg{display:none}.brand small{display:none}}
+@media (max-width:560px){.dots{gap:4px}.dots button{width:9px;height:9px}.bar{gap:8px;padding:8px}.bar .btn{width:40px}.card{padding:12px 14px 10px}.btn{padding:8px 12px}#hint{display:none}}
+</style>
+</head><body>
+
+<div class="top">
+  <div class="brand">Regional food pop-up stories<small>13 invented personas · pick a journey</small></div>
+  <div style="display:flex;gap:8px"><button class="snd" id="people" aria-label="Pick a persona">People</button><button class="snd" id="snd" aria-pressed="false">Sound off</button></div>
+</div>
+<div id="stage"><div id="toast" role="status"></div>
+  <div class="meta"><div class="chip"><img id="chipimg" alt=""><span><b id="chipname"></b><i id="chiptag"></i></span><span class="pg" id="pg"></span></div><h1 id="ttl"></h1></div>
+  <div id="notes" hidden><div id="txt"></div><p class="fine">Personas are invented, built from themes in the paper's 34 interviews (ages 18–25). Themes, not quotes or counts. Not representative.</p></div>
+  <div id="select"><h2>Whose journey do you want to see?</h2><p class="sub">Pick a person. You will follow how they meet regional Indian food, in five short pages.</p><div id="grid"></div><p class="fine2">All 13 are invented. Each is built from themes in the paper's 34 interviews (ages 18–25, not representative). Who tries and who doesn't is illustrative, not a count.</p></div>
+  <div class="bar">
+    <button class="btn" id="back" aria-label="Back">&larr;</button>
+    <div class="dots" id="dots" role="group" aria-label="Pages"></div>
+    <button class="btn" id="gu" aria-pressed="false" aria-label="Paper notes">i</button>
+    <button class="btn main" id="next" aria-label="Next">&rarr;</button>
+  </div>
+</div>
+
+<section id="cap" aria-live="polite"><span class="chap" id="capk"></span><p id="capt"></p></section>
+<script>
+(function(){
+/* ---------- personas (invented; built from interview themes, not real participants) ---------- */
+var REF={meet:"Invented persona. Built from interview themes, not a real participant.",
+feed:"Section 5.1 · Insights pp. 2–11, 35–41, 50, 52",real:"Section 5.2 · Insights pp. 12–15, 18–19, 33–36",sponsor:"Section 5.2 · Insights pp. 12–15",
+name:"Section 5.5 · Insights pp. 17, 27–32",menu:"Section 5.5 · Insights pp. 27–32",bridge:"Section 5.4 · Insights pp. 16, 24–26",
+flight:"Section 5.4 · Insights pp. 26, 44–49",group:"Section 5.3 · Insights pp. 20–21",share:"Sections 5.3 and 5.4 · Insights pp. 22–23, 26",
+taste:"Literature review, Section 2.8",home:"Section 5.6 · Insights pp. 38, 40, 42–49, 54, 56–57",far:"Section 5.7 · Insights pp. 51, 53, 55",
+region:"Literature review, Section 2.9",save:"Section 5.1 · Insights pp. 2–11",diet:"Proposition P3, Section 6.6",
+end_try:"Section 3 (framework) and Section 9",end_stay:"Section 3 (framework) and Section 9"};
+var THEME={meet:"This persona is invented. Her or his journey is assembled from themes the paper reports, not from one participant.",
+feed:"Interviews described finding food through reels and posts. Food seen often came to mind first; regional food appeared less consistently. The paper treats this as a possible explanation, not a proven cause.",
+real:"Interviews described food that looked better online than in person lowering trust, and recommendations from people they know carrying weight.",
+sponsor:"Visibly sponsored promotion felt less believable than detailed, balanced reviews.",
+name:"Unfamiliar dish names were hard to place, with uncertainty about ingredients.",
+menu:"People wanted to know about spice, sweetness, texture and what a dish is before ordering. A name alone left those questions open.",
+bridge:"Expensive meals made people more reluctant to experiment. Curiosity is not the same as confidence.",
+flight:"Some people asked for a small portion first. Small tasting portions are the paper's design idea; they were not piloted.",
+group:"Groups chose what everyone already knew, like pizza. The paper reads this as group agreement sometimes restricting exploration.",
+share:"Unfamiliar food felt more enjoyable when shared, and ordering felt less of a commitment.",
+taste:"Food discovery is experiential: a first taste tells you what a photo cannot.",
+home:"Home food felt normal and comforting; eating out was a chance for something different. Regionally focused restaurants sounded interesting; broad mixed menus made regional differences less visible.",
+far:"Distance, tiredness and too many options led people back to familiar choices. The paper calls this convenience and decision effort, not lack of interest.",
+region:"Cultural identity does not guarantee familiarity with every regional cuisine.",
+save:"Interviews described saving and sharing food found online.",
+diet:"Uncertainty about ingredients and dietary suitability may discourage ordering.",
+end_try:"The paper's six steps: see it, get to know it, wonder, feel brave, taste it, try more. Which persona tries and which stays is illustrative, not a proportion of people.",
+end_stay:"People may not avoid regional food because they dislike it; sometimes they may not have had the right introduction. Which persona tries and which stays is illustrative, not a proportion of people."};
+var PERSONAS=[
+{id:"mira",bio:"Mira loves food and finds most of it on their phone.",win:"a friend's recommendation",name:"Mira",tag:"The Scroller",prop:"phone",look:{dress:0xff6b6b,hair:0x3a2418,skin:0xf2b48d,style:'bun',outfit:'dress'},end:'try',
+ beats:[{k:'feed',t:"Scroll",a:"Noodles again!",b:"Hardly ever seen..."},{k:'real',t:"Real?",a:"Looks perfect online!",b:"Hmm, not the same...",c:"I tried it. Try it!"},{k:'share',t:"Share",a:"Let's share!"}]},
+{id:"arjun",bio:"Arjun usually goes along with whatever the group picks.",win:"friends sharing the plate",name:"Arjun",tag:"The Go-Along",prop:"pizza",look:{dress:0x3b6fd0,hair:0x1c1c1c,skin:0xd9966f,style:'short',outfit:'tee'},end:'try',
+ beats:[{k:'group',t:"Pizza again?",a:"I'm easy.",b:"Pizza! Yes!"},{k:'share',t:"Together",a:"Order one to share!"},{k:'taste',t:"First bite",a:"Whoa, tasty!"}]},
+{id:"diya",bio:"Diya reads every menu carefully before ordering.",win:"plain words about taste and texture",name:"Diya",tag:"The Menu Detective",prop:"menu",look:{dress:0x8e5bd6,hair:0x2a1a14,skin:0xe6a77f,style:'long',outfit:'kurta',glasses:true},end:'try',
+ beats:[{k:'name',t:"New name",a:"What's in a name?",b:"What is inside?"},{k:'menu',t:"No clue"},{k:'menu',v:'answered',t:"Now I know",b:["Mild","Sweet","Crunchy","Creamy"]}]},
+{id:"kabir",bio:"Kabir watches what a meal costs before committing to it.",win:"a small portion",name:"Kabir",tag:"The Budget Watcher",prop:"coin",look:{dress:0x27a368,hair:0x3a2418,skin:0xc98a63,style:'cap',outfit:'tee'},end:'try',
+ beats:[{k:'bridge',t:"Risk",a:"A whole plate! ₹₹₹",b:"I'm curious...",c:"...am I brave?"},{k:'flight',t:"A small bite",a:"Just a little?"},{k:'taste',t:"First bite",a:"Worth it!"}]},
+{id:"zoya",bio:"Zoya reads reviews before trying anywhere new.",win:"",name:"Zoya",tag:"The Review Reader",prop:"star",look:{dress:0x27b8a8,hair:0x14110f,skin:0xb97a56,style:'long',outfit:'dress'},end:'stay',fix:"Honest reviews",
+ beats:[{k:'feed',t:"Scroll",a:"Ads, ads...",b:"Hardly ever seen..."},{k:'sponsor',t:"Paid?",a:"Sponsored?",b:"Can't trust it"},{k:'real',t:"Real?",a:"Looks perfect online!",b:"Hmm, not the same..."}]},
+{id:"rohan",bio:"Rohan decides what to eat when already tired.",win:"",name:"Rohan",tag:"The Tired Chooser",prop:"sign",look:{dress:0x6b7a99,hair:0x5a3a22,skin:0xf0b998,style:'short',outfit:'tee',glasses:true},end:'stay',fix:"Something nearby",
+ beats:[{k:'feed',t:"Scroll",a:"Looks great!",b:"Hardly ever seen..."},{k:'far',t:"Too far",a:"Somewhere close..."},{k:'home',v:'home',t:"Home",a:"Home: comforting"}]},
+{id:"meera",bio:"Meera finds home food comforting and goes out for something different.",win:"a restaurant with a clear regional focus",name:"Meera",tag:"The Comfort Seeker",prop:"house",look:{dress:0xff7aa8,hair:0x6a4228,skin:0xe8a67e,style:'bun',outfit:'dress'},end:'try',
+ beats:[{k:'home',v:'home',t:"Home",a:"Home: comforting"},{k:'home',v:'focus',t:"Something new",a:"Eating out: something new!"},{k:'taste',t:"First bite",a:"So different!"}]},
+{id:"ishaan",bio:"Ishaan trusts what keeps showing up.",win:"seeing the dish again and again",name:"Ishaan",tag:"The Familiar Face",prop:"regional",look:{dress:0xf07c33,hair:0x1c1c1c,skin:0xd09068,style:'short',outfit:'tee'},end:'try',
+ beats:[{k:'feed',v:'more',t:"Scroll",a:"That dish again!",b:"Seen it a lot"},{k:'name',v:'known',t:"I know it",a:"I know this one!"},{k:'taste',t:"First bite",a:"Yum!"}]},
+{id:"sana",bio:"Sana always checks what is in a dish before ordering.",win:"",name:"Sana",tag:"The Label Checker",prop:"ghost",look:{dress:0x4caf7a,hair:0x2b1d17,skin:0xe0a07a,style:'long',outfit:'kurta',glasses:true},end:'stay',fix:"Clear labels",
+ beats:[{k:'diet',t:"What's in it?",a:"What's in it?",b:"Is it okay for me?"},{k:'name',t:"New name",a:"Can't tell...",b:"What is inside?"},{k:'menu',t:"No clue"}]},
+{id:"vikram",bio:"Vikram grew up eating food from one part of India. Other regions are new to Vikram.",win:"sharing with a friend",name:"Vikram",tag:"The Other-Region Local",prop:"regional",look:{dress:0x2f3d73,hair:0x1a1a1a,skin:0xcc8e66,style:'short',outfit:'kurta',beard:true},end:'try',
+ beats:[{k:'region',t:"Not my region",a:"Indian, but not mine",b:"Another region"},{k:'share',t:"Share",a:"Let's share!"},{k:'taste',t:"First bite",a:"Oh nice!"}]},
+{id:"anaya",bio:"Anaya eats out for an experience, not just a meal.",win:"a tasting experience",name:"Anaya",tag:"The Experience Seeker",prop:"regional",look:{dress:0xffc233,hair:0x4a2a1a,skin:0xf2b48d,style:'bun',outfit:'dress'},end:'try',
+ beats:[{k:'home',v:'out',t:"Out",a:"Something new!"},{k:'flight',t:"Tasting",a:"A bit of everything!"},{k:'taste',t:"First bite",a:"Wow!"}]},
+{id:"tara",bio:"Tara does not trust anything that looks like an advert.",win:"an honest friend",name:"Tara",tag:"The Sceptic",prop:"phone",look:{dress:0xd64541,hair:0x111111,skin:0xa86c4a,style:'long',outfit:'dress'},end:'try',
+ beats:[{k:'sponsor',t:"Paid?",a:"Sponsored?",b:"Not buying it",c:"Honestly? Try it."},{k:'share',t:"Share",a:"Let's go together!"},{k:'taste',t:"First bite",a:"Okay, wow."}]},
+{id:"aarav",bio:"Aarav saves lots of food posts to try one day.",win:"",name:"Aarav",tag:"The Saver",prop:"heart",look:{dress:0x6aa9ff,hair:0x2a2a2a,skin:0xdfa17a,style:'cap',outfit:'tee'},end:'stay',fix:"A friend to go with",
+ beats:[{k:'save',t:"Saved",a:"Saved!",b:"Someday..."},{k:'far',t:"Too far",a:"Somewhere close..."},{k:'group',t:"Pizza again?",a:"What shall we eat?",b:"Pizza! Yes!"}]}
+];
+PERSONAS.forEach(function(p){p.pages=[{k:'meet',t:p.name}].concat(p.beats).concat([{k:p.end==='try'?'end_try':'end_stay',t:p.end==='try'?"Six steps":"Not yet"}])});
+
+var cur=0,busy=false,grown=false,soundOn=false,P=null,pages=[],N=5;
+var $=function(id){return document.getElementById(id)};
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- three.js setup ---------- */
+var stage=$('stage'), renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+renderer.outputEncoding=THREE.sRGBEncoding; renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.insertBefore(renderer.domElement,stage.firstChild);
+var scene=new THREE.Scene();
+var camera=new THREE.PerspectiveCamera(38,1,.1,100);
+scene.add(new THREE.HemisphereLight(0xfff3e0,0xb9a4d6,.85));
+var sun=new THREE.DirectionalLight(0xffffff,.85); sun.position.set(-4,9,6); sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024); var sc=sun.shadow.camera; sc.left=-8;sc.right=8;sc.top=8;sc.bottom=-8;sc.near=1;sc.far=26; sun.shadow.bias=-.0006;
+scene.add(sun);
+var fillL=new THREE.PointLight(0xffc89e,.4,30); fillL.position.set(5,4,5); scene.add(fillL);
+var camBase=new THREE.Vector3(0,5.6,11.2), look=new THREE.Vector3(0,1.5,.2), px=0,py=0;
+function resize(){var w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;
+  var k=Math.max(1,(1.55/camera.aspect))*1.0; camBase.set(0,5.6*Math.min(k,1.9),11.2*Math.min(k,2.5)); camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(stage); window.addEventListener('resize',resize);
+stage.addEventListener('pointermove',function(e){var r=stage.getBoundingClientRect();px=((e.clientX-r.left)/r.width-.5)*2;py=((e.clientY-r.top)/r.height-.5)*2});
+
+/* ---------- helpers ---------- */
+var C={cream:0xfff3da,page:0xfffaf0,ink:0x2b2350,saffron:0xffae2b,coral:0xff6b6b,teal:0x27b8a8,plum:0x6b4de6,leaf:0x7bd389,pink:0xff9ec0,sky:0x8fd0ff,brown:0x8a5a3c,wood:0xc98f5b,white:0xffffff,curry:0xe8791f,red:0xd64541,green:0x4caf50,yellow:0xffd54a};
+function CL(c){return new THREE.Color(c).convertSRGBToLinear()}
+function M(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:CL(c),flatShading:true,roughness:.85,metalness:0},o||{}))}
+function mk(geo,mat,x,y,z,parent){var m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;if(parent)parent.add(m);return m}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function label(text,o){o=o||{};var w=o.w||280,h=o.h||130,tail=o.tail!==false,size=o.size||34,bg=o.bg||'#ffffff',fg=o.fg||'#2b2350';
+  var c=document.createElement('canvas');c.width=w*2;c.height=h*2;var x=c.getContext('2d');x.scale(2,2);
+  var bh=h-(tail?24:10);x.lineWidth=4;x.strokeStyle='#2b2350';x.fillStyle=bg;rr(x,6,6,w-12,bh,26);x.fill();x.stroke();
+  if(tail){x.beginPath();x.moveTo(w/2-16,bh+3);x.lineTo(w/2+4,h-6);x.lineTo(w/2+18,bh+3);x.closePath();x.fill();x.stroke();x.fillStyle=bg;x.fillRect(w/2-14,bh,30,6)}
+  x.fillStyle=fg;x.font='700 '+size+'px Fredoka,Nunito,sans-serif';x.textAlign='center';x.textBaseline='middle';
+  var words=String(text).split(' '),lines=[],cur='';words.forEach(function(wd){var t=cur?cur+' '+wd:wd;if(x.measureText(t).width>w-48&&cur){lines.push(cur);cur=wd}else cur=t});lines.push(cur);
+  var lh=size*1.12,y0=6+bh/2-(lines.length-1)*lh/2;lines.forEach(function(l,i){x.fillText(l,w/2,y0+i*lh)});
+  var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;
+  var s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));var sc=o.scale||1.8;s.scale.set(sc,sc*h/w,1);return s}
+function glyph(ch,col,sz){var c=document.createElement('canvas');c.width=c.height=128;var x=c.getContext('2d');
+  x.fillStyle=col;x.beginPath();x.arc(64,64,56,0,7);x.fill();x.lineWidth=6;x.strokeStyle='#2b2350';x.stroke();
+  x.fillStyle='#fff';x.font='700 78px Fredoka,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,64,70);
+  var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;var s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(sz||.6,sz||.6,1);return s}
+function patch(col,rx,rz){var g=new THREE.Group();var p=mk(new THREE.CylinderGeometry(1,1,.12,40),M(col,{flatShading:false}),0,.06,0,g);p.scale.set(rx||4.5,1,rz||2.6);p.castShadow=false;return g}
+function tag(o,txt){o.userData.tip=txt;return o}
+
+/* characters */
+function person(o){o=o||{};var g=new THREE.Group(),dress=o.dress||C.coral,hair=o.hair||0x3a2418,skin=o.skin||0xf2b48d,outfit=o.outfit||'dress',style=o.style||'bun';
+  if(outfit==='dress'){mk(new THREE.ConeGeometry(.5,1,10),M(dress),0,.52,0,g);mk(new THREE.CylinderGeometry(.2,.28,.3,10),M(dress),0,1.0,0,g)}
+  else if(outfit==='kurta'){mk(new THREE.CylinderGeometry(.3,.42,.95,10),M(dress),0,.62,0,g);mk(new THREE.CylinderGeometry(.2,.3,.4,10),M(dress),0,1.05,0,g);
+    [-.12,.12].forEach(function(x){mk(new THREE.CylinderGeometry(.09,.09,.3,8),M(0xf4efe6),x,.15,0,g)})}
+  else {mk(new THREE.CylinderGeometry(.26,.3,.72,10),M(dress),0,1.0,0,g);
+    [-.12,.12].forEach(function(x){mk(new THREE.CylinderGeometry(.1,.1,.62,8),M(0x2f3d5a),x,.31,0,g)})}
+  var head=new THREE.Group();head.position.set(0,1.34,0);g.add(head);
+  mk(new THREE.SphereGeometry(.34,18,14),M(skin,{flatShading:false}),0,0,0,head);
+  if(style!=='cap')mk(new THREE.SphereGeometry(.365,18,14,0,Math.PI*2,0,Math.PI*.56),M(hair,{flatShading:false}),0,.03,-.03,head);
+  if(style==='bun')mk(new THREE.SphereGeometry(.15,12,10),M(hair,{flatShading:false}),0,.38,-.12,head);
+  if(style==='long'){var lg=mk(new THREE.CylinderGeometry(.3,.2,.62,12),M(hair,{flatShading:false}),0,-.18,-.2,head);lg.scale.z=.7}
+  if(style==='cap'){mk(new THREE.SphereGeometry(.365,18,14,0,Math.PI*2,0,Math.PI*.5),M(hair,{flatShading:false}),0,.03,-.03,head);
+    mk(new THREE.SphereGeometry(.375,18,14,0,Math.PI*2,0,Math.PI*.46),M(0xe8e8f4,{flatShading:false}),0,.07,-.01,head);mk(new THREE.BoxGeometry(.4,.04,.3),M(0xe8e8f4),0,.1,.4,head)}
+  [-.12,.12].forEach(function(ex){mk(new THREE.SphereGeometry(.05,10,8),M(C.ink,{flatShading:false}),ex,.04,.31,head);
+    var ch=mk(new THREE.CircleGeometry(.07,12),new THREE.MeshBasicMaterial({color:CL(0xff8fa3),transparent:true,opacity:.7}),ex*1.9,-.07,.3,head);ch.castShadow=false;
+    if(o.glasses){var gl=mk(new THREE.TorusGeometry(.085,.015,6,16),M(C.ink,{flatShading:false}),ex,.04,.33,head);gl.castShadow=false}});
+  if(o.glasses){var br=mk(new THREE.BoxGeometry(.1,.015,.015),M(C.ink),0,.05,.34,head);br.castShadow=false}
+  if(o.beard){var bd=mk(new THREE.SphereGeometry(.2,12,10,0,Math.PI*2,Math.PI*.45,Math.PI*.55),M(hair,{flatShading:false}),0,-.04,.08,head);bd.scale.set(1,.9,1)}
+  var mouth=mk(new THREE.TorusGeometry(.07,.016,6,14,Math.PI),M(o.beard?0xf4e9e0:C.ink,{flatShading:false}),0,-.08,.32,head);mouth.rotation.z=Math.PI;mouth.castShadow=false;
+  var armL=new THREE.Group(),armR=new THREE.Group();armL.position.set(-.3,.98,0);armR.position.set(.3,.98,0);g.add(armL,armR);
+  [armL,armR].forEach(function(a){mk(new THREE.CylinderGeometry(.065,.06,.42,8),M(skin,{flatShading:false}),0,-.2,0,a)});
+  armL.rotation.z=.4;armR.rotation.z=-.4;
+  g.userData={head:head,mouth:mouth,armL:armL,armR:armR};g.scale.setScalar(o.scale||1.25);
+  g.userData.mood=function(m){mouth.rotation.set(0,0,m==='sad'?0:Math.PI);mouth.scale.set(m==='wow'?.7:1,m==='wow'?1.4:1,1);mouth.position.y=m==='sad'?-.13:-.08;
+    mouth.geometry.dispose();mouth.geometry=m==='wow'?new THREE.TorusGeometry(.05,.03,6,14):new THREE.TorusGeometry(.07,.016,6,14,Math.PI)};
+  return g}
+
+
+/* props */
+function dish(kind,s){var g=new THREE.Group();s=s||1;
+  mk(new THREE.CylinderGeometry(.62,.55,.08,24),M(C.white,{flatShading:false}),0,.04,0,g);
+  mk(new THREE.TorusGeometry(.56,.03,6,28),M(C.saffron,{flatShading:false}),0,.085,0,g).rotation.x=Math.PI/2;
+  if(kind==='usual'){mk(new THREE.SphereGeometry(.32,14,10),M(C.curry),-.14,.16,.02,g).scale.y=.55;
+    var r=mk(new THREE.SphereGeometry(.3,14,10),M(0xfff6e0),.2,.17,.06,g);r.scale.set(1,.65,1);
+    for(var i=0;i<4;i++)mk(new THREE.SphereGeometry(.05,6,5),M(C.green),-.28+i*.1,.3,.05,g)}
+  else if(kind==='regional'){var cols=[C.red,C.yellow,C.green,C.coral,C.plum];
+    for(var j=0;j<5;j++){var a=j/5*Math.PI*2;var m=mk(new THREE.SphereGeometry(.17,10,8),M(cols[j]),Math.cos(a)*.3,.15,Math.sin(a)*.3,g);m.scale.y=.6}
+    mk(new THREE.SphereGeometry(.2,12,10),M(0xfff0c8),0,.18,0,g).scale.y=.6;
+    mk(new THREE.CylinderGeometry(.14,.14,.03,12),M(C.saffron),0,.3,0,g)}
+  else if(kind==='noodle'){mk(new THREE.CylinderGeometry(.5,.3,.34,16),M(C.teal),0,.2,0,g);
+    for(var k=0;k<5;k++){var t=mk(new THREE.TorusGeometry(.18+k*.04,.035,6,16),M(0xffe08a,{flatShading:false}),0,.4+k*.015,0,g);t.rotation.x=Math.PI/2+(k-2)*.15;t.rotation.z=k}
+    mk(new THREE.SphereGeometry(.08,8,6),M(C.red),.15,.52,.1,g)}
+  g.scale.setScalar(s);return g}
+function house(){var g=new THREE.Group();mk(new THREE.BoxGeometry(1.6,1.0,1.3),M(0xffe2b8),0,.62,0,g);
+  var roof=mk(new THREE.ConeGeometry(1.35,.8,4),M(C.coral),0,1.5,0,g);roof.rotation.y=Math.PI/4;
+  mk(new THREE.BoxGeometry(.34,.6,.06),M(C.brown),0,.42,.68,g);mk(new THREE.BoxGeometry(.36,.3,.06),M(0xcfeaff),-.5,.75,.68,g);mk(new THREE.BoxGeometry(.36,.3,.06),M(0xcfeaff),.5,.75,.68,g);
+  mk(new THREE.BoxGeometry(.2,.5,.2),M(C.brown),.5,1.7,-.2,g);
+  var pot=mk(new THREE.CylinderGeometry(.22,.17,.2,10),M(0x555a66),1.2,.2,.7,g);mk(new THREE.SphereGeometry(.17,8,6),M(C.curry),1.2,.3,.7,g).scale.y=.4;return g}
+function tree(s){var g=new THREE.Group();mk(new THREE.CylinderGeometry(.1,.14,.6,7),M(C.brown),0,.3,0,g);
+  mk(new THREE.IcosahedronGeometry(.5,0),M(0x6fcf7f),0,.95,0,g);mk(new THREE.IcosahedronGeometry(.34,0),M(0x8fe39a),.1,1.35,.05,g);g.scale.setScalar(s||1);return g}
+function phone(){var g=new THREE.Group();mk(new THREE.BoxGeometry(.5,.9,.06),M(0x2b2350),0,0,0,g);
+  var sc=mk(new THREE.PlaneGeometry(.42,.78),new THREE.MeshBasicMaterial({color:CL(0xfff2c9)}),0,0,.035,g);sc.castShadow=false;return g}
+function ghost(){var g=new THREE.Group(),mt=M(0xffffff,{transparent:true,opacity:.95,flatShading:false});
+  mk(new THREE.SphereGeometry(.5,16,12),mt,0,.9,0,g);mk(new THREE.CylinderGeometry(.5,.55,.7,16,1,true),mt,0,.55,0,g);
+  for(var i=0;i<5;i++){var a=i/5*Math.PI*2;mk(new THREE.SphereGeometry(.17,8,6),mt,Math.cos(a)*.42,.2,Math.sin(a)*.42,g)}
+  [-.16,.16].forEach(function(x){mk(new THREE.SphereGeometry(.07,8,6),M(C.ink,{flatShading:false}),x,.95,.44,g)});
+  var m=mk(new THREE.SphereGeometry(.07,8,6),M(C.ink,{flatShading:false}),0,.72,.47,g);m.scale.set(1,1.3,.6);return g}
+function blob(col){var g=new THREE.Group();var b=mk(new THREE.SphereGeometry(.5,14,10),M(col||0x7bd389,{flatShading:false}),0,.38,0,g);b.scale.set(1.1,.8,1);
+  [-.16,.16].forEach(function(x){mk(new THREE.SphereGeometry(.09,8,6),M(0xffffff,{flatShading:false}),x,.55,.38,g);mk(new THREE.SphereGeometry(.045,8,6),M(C.ink,{flatShading:false}),x,.55,.46,g)});
+  var m=mk(new THREE.TorusGeometry(.1,.02,6,10,Math.PI),M(C.ink,{flatShading:false}),0,.3,.46,g);return g}
+function menuCard(){var g=new THREE.Group();mk(new THREE.BoxGeometry(1.5,2,.08),M(0xfff2cf),0,1,0,g);
+  var c=document.createElement('canvas');c.width=300;c.height=400;var x=c.getContext('2d');x.fillStyle='#fff2cf';x.fillRect(0,0,300,400);
+  x.fillStyle='#2b2350';x.font='700 34px Fredoka,sans-serif';x.textAlign='center';x.fillText('MENU',150,56);
+  x.fillStyle='#c9bda0';for(var i=0;i<5;i++){rr(x,36,96+i*56,150,16,8);x.fill();rr(x,200,96+i*56,64,16,8);x.fill()}
+  var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;var f=mk(new THREE.PlaneGeometry(1.4,1.9),new THREE.MeshBasicMaterial({map:t}),0,1,.05,g);f.castShadow=false;g.rotation.x=-.12;return g}
+function bridge(){var g=new THREE.Group(),planks=[];
+  [-3.1,3.1].forEach(function(x){mk(new THREE.CylinderGeometry(1.3,1.5,1.3,9),M(0xd9a470),x,.65,0,g);mk(new THREE.CylinderGeometry(1.3,1.3,.14,9),M(0x7bd389),x,1.34,0,g)});
+  for(var i=0;i<9;i++){var u=(i/8)*2-1,x=u*1.85,y=1.32-.35*(1-u*u);var p=mk(new THREE.BoxGeometry(.3,.06,1),M(C.wood),x,y,0,g);p.userData.base=y;planks.push(p)}
+  [-.5,.5].forEach(function(z){var pts=[];for(var i=0;i<=12;i++){var u=(i/12)*2-1;pts.push(new THREE.Vector3(u*1.9,1.32-.35*(1-u*u)+.55,z))}
+    mk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.025,6),M(0xf1d9a8),0,0,0,g);
+    [-1.9,1.9].forEach(function(px){mk(new THREE.CylinderGeometry(.04,.04,.6,6),M(C.brown),px,1.55,z,g)})});
+  g.userData.planks=planks;return g}
+function confetti(n){var g=new THREE.Group(),cols=[C.coral,C.saffron,C.teal,C.plum,C.leaf,C.pink];
+  for(var i=0;i<n;i++){var m=mk(new THREE.BoxGeometry(.1,.02,.18),M(cols[i%6]),(Math.random()-.5)*8,Math.random()*4,(Math.random()-.5)*4,g);m.userData.s=.5+Math.random();m.userData.r=Math.random()*3;m.castShadow=false}
+  g.userData.update=function(t,dt){g.children.forEach(function(m){m.position.y-=dt*m.userData.s;if(m.position.y<.1)m.position.y=4;m.rotation.x+=dt*2;m.rotation.z+=dt*m.userData.r})};return g}
+function sparkles(cx,cy,cz,n){var g=new THREE.Group();for(var i=0;i<n;i++){var m=mk(new THREE.OctahedronGeometry(.07,0),M(C.yellow,{emissive:0xffb300,emissiveIntensity:.5}),cx,cy,cz,g);m.userData.a=i/n*Math.PI*2;m.castShadow=false}
+  g.userData.update=function(t){g.children.forEach(function(m,i){var r=.5+((t*.6+i*.13)%1)*.9;m.position.set(cx+Math.cos(m.userData.a)*r,cy+Math.sin(m.userData.a)*r*.8,cz+.2);m.scale.setScalar(1-((t*.6+i*.13)%1)*.8)})};return g}
+function signpost(txt){var g=new THREE.Group();mk(new THREE.CylinderGeometry(.06,.07,1.3,6),M(C.brown),0,.65,0,g);var l=label(txt,{w:220,h:110,size:34,scale:1.3,tail:false,bg:'#fff3c4'});l.position.set(0,1.45,0);g.add(l);return g}
+
+/* ---------- the book ---------- */
+var book=new THREE.Group();scene.add(book);
+mk(new THREE.BoxGeometry(11.1,.3,7.2),M(0x6b4de6,{flatShading:false}),0,-.35,0,book);
+mk(new THREE.BoxGeometry(.5,.34,7.2),M(0x5a3dd0,{flatShading:false}),0,-.34,0,book);
+for(var s=0;s<3;s++){[-1,1].forEach(function(d){mk(new THREE.BoxGeometry(5.1,.07,6.6),M(0xf3e6c8,{flatShading:false}),d*2.7,-.12+s*.06,0,book).receiveShadow=true})}
+var topL=mk(new THREE.BoxGeometry(5.1,.06,6.6),M(0xf6e6c2,{flatShading:false}),-2.7,.1,0,book),topR=mk(new THREE.BoxGeometry(5.1,.06,6.6),M(0xf6e6c2,{flatShading:false}),2.7,.1,0,book);
+mk(new THREE.BoxGeometry(.05,.07,6.6),M(0xe2d2ae,{flatShading:false}),0,.12,0,book);
+var table=mk(new THREE.PlaneGeometry(60,40),M(0xf3b99a,{flatShading:false}),0,-.52,0,scene);table.rotation.x=-Math.PI/2;table.castShadow=false;
+/* flipping sheet */
+var pivot=new THREE.Group();pivot.position.set(0,.2,0);scene.add(pivot);
+var sheet=mk(new THREE.BoxGeometry(5.1,.03,6.6),M(0xfff6e2,{flatShading:false}),2.55,0,0,pivot);pivot.visible=false;
+
+
+/* plain-language captions: what is happening on each page */
+function cap(pg,P){var n=P.name,k=pg.k,v=pg.v;
+  if(k==='meet')return P.bio+" "+n+" is an invented persona, built from themes in the interviews, not a real person. Follow "+n+" as they meet regional Indian food.";
+  if(k==='feed')return v==='more'?n+" keeps seeing this regional dish on their phone. The more often it appears, the more familiar it feels, even before tasting it."
+    :(P.id==='zoya'?"Much of what "+n+" sees is advertising. Noodles and tacos keep popping up, but regional dishes hardly appear, so they stay unfamiliar."
+    :n+" finds food on their phone, mostly reels and posts. Noodles and tacos keep popping up, so they feel familiar. Regional dishes hardly appear, so they stay unfamiliar.");
+  if(k==='real')return n+" checks photos and reviews. The dish looks perfect online, but the real plate looks different, and that mismatch lowers trust."+(pg.c?" A friend who has tried it says go for it, and a friend counts for more.":" "+n+" trusts it less.");
+  if(k==='sponsor')return n+" spots an advert. Obviously paid promotion feels less believable than an honest review."+(pg.c?" A friend's candid opinion counts for more.":"");
+  if(k==='name')return v==='known'?"Because "+n+" has seen this dish so often, its name no longer feels strange. They know what it is."
+    :n+" finds a dish with a long, unfamiliar name. They know it is a name, but they cannot tell what is inside.";
+  if(k==='menu')return v==='answered'?"Now the menu says what each dish tastes and feels like. In plain words the dish is easy to picture, and easier to order. People in the interviews described wanting this."
+    :"The menu gives names but not tastes. Is it spicy? Sweet? Crunchy? The questions stay open, so "+n+" holds back.";
+  if(k==='bridge')return n+" would have to order a whole plate, and it costs money. If they do not like it, that is a big loss. Curious is not the same as brave, so "+n+" stops at the wobbly bridge.";
+  if(k==='flight')return "What if "+n+" could try just a little? A small tasting portion makes the choice feel less risky. This is the paper's design idea, and it has not been tested yet.";
+  if(k==='group')return n+" is out with friends. Someone says pizza and everyone agrees, because it is food everybody knows. It is easy to go along, so nothing new gets tried.";
+  if(k==='share')return n+" and a friend decide to share. Trying something new feels less risky when it is shared, and ordering feels like less of a commitment.";
+  if(k==='taste')return n+" takes the first bite. A photo cannot show flavour, smell or texture. Tasting does.";
+  if(k==='home')return v==='home'?"At home, food is comforting and normal. "+n+" does not have to think about it."
+    :"When "+n+" eats out, they want something different. A restaurant with a clear regional focus stands out. A big mixed menu makes every dish look alike.";
+  if(k==='far')return "Even when "+n+" is curious, the place is far and they are tired. There are too many options, so they pick somewhere close and familiar. It is about effort, not about disliking the food.";
+  if(k==='region')return n+" is Indian, but this dish comes from another region. Being Indian does not mean knowing every regional cuisine, so it still feels unfamiliar.";
+  if(k==='save')return n+" saves lots of food posts to try one day. Saving is easy. Actually going is a separate step, so the dish just stays on the list.";
+  if(k==='diet')return n+" wants to know what is in the dish and whether it suits them. If they cannot tell, ordering feels risky.";
+  if(k==='end_try')return n+" tried it, helped by "+P.win+". Step by step: see it, get to know it, wonder, feel brave, taste it, try more. The food was never the problem. The introduction was.";
+  if(k==='end_stay')return n+" orders the familiar dish. The regional dish is still there, but "+n+" has not had the right introduction yet. What might help: "+P.fix.toLowerCase()+". Not liking the food was never the reason.";
+  return ""}
+/* ---------- page scenes ---------- */
+var live=null;
+var PATCH={meet:0xffe9c7,feed:0xd9efff,real:0xd9efff,sponsor:0xffe0e0,name:0xe6ddff,menu:0xfff0b8,bridge:0xdff5e3,flight:0xfff0d9,group:0xffd9e0,share:0xdff0ff,taste:0xffe0c2,home:0xffe0c2,far:0xe6f7e8,region:0xe8f0ff,save:0xdfeaff,diet:0xe9f7e0,end_try:0xffe0e8,end_stay:0xeee6ff};
+function propFor(kind){var g=new THREE.Group(),o;
+  if(kind==='phone'){o=phone();o.scale.setScalar(1.7);o.position.y=1.1;o.rotation.y=.5;g.add(o)}
+  else if(kind==='pizza'){o=dish('usual',1.5);o.position.y=.14;g.add(o)}
+  else if(kind==='menu'){o=menuCard();o.scale.setScalar(.85);o.position.y=.14;g.add(o)}
+  else if(kind==='coin'){o=glyph('₹','#ffb400',1.1);o.position.y=1.2;g.add(o)}
+  else if(kind==='star'){o=glyph('★','#ffb400',1.1);o.position.y=1.2;g.add(o)}
+  else if(kind==='heart'){o=glyph('♥','#ff6b6b',1.1);o.position.y=1.2;g.add(o)}
+  else if(kind==='sign'){o=signpost("Too far?");o.position.y=.14;g.add(o)}
+  else if(kind==='house'){o=house();o.scale.setScalar(.75);o.position.y=.14;g.add(o)}
+  else if(kind==='ghost'){o=ghost();o.scale.setScalar(.85);o.position.y=.14;g.add(o)}
+  else {o=dish('regional',1.5);o.position.y=.14;g.add(o)}
+  return g}
+function shop(col,w){var s=new THREE.Group();mk(new THREE.BoxGeometry(w,1.0,1.2),M(0xfff2cf),0,.64,0,s);mk(new THREE.BoxGeometry(w+.2,.22,1.4),M(col),0,1.25,.1,s);mk(new THREE.BoxGeometry(.4,.6,.06),M(C.brown),0,.44,.62,s);return s}
+function fade(o,a){o.traverse(function(n){if(n.material){n.material=n.material.clone();n.material.transparent=true;n.material.opacity=a}})}
+function build(b,P){var g=new THREE.Group(),upd=[],k=b.k,m=null;
+  function add(o,x,y,z,tip){o.position.set(x,y,z);g.add(o);if(tip)tag(o,tip);return o}
+  function bob(o,a,sp,ph){o.userData.y0=o.position.y;upd.push(function(t){o.position.y=o.userData.y0+Math.sin(t*sp+(ph||0))*a})}
+  function bub(txt,x,y,z,bg,sc,tip,tail){if(!txt)return null;var l=label(txt,{w:300,h:130,scale:sc||2.1,bg:bg||'#ffffff',tail:tail!==false});add(l,x,y,z,tip);bob(l,.06,1.6,x);return l}
+  function me(x,y,z,mood){var p=person(P.look);add(p,x,y,z);p.userData.mood(mood||'smile');m=p;return p}
+  function friend(x,z,tip){var f=person({dress:C.teal,hair:0x222222,skin:0xd9966f,style:'short',outfit:'tee'});add(f,x,.14,z,tip);f.userData.armL.rotation.z=1.2;return f}
+  function hearts(x,y,z){[0,1,2].forEach(function(q){var h=glyph('♥','#ff6b6b',.32);add(h,x+q*.4,y,z);bob(h,.1,3,q)})}
+  add(patch(PATCH[k]||0xffe9c7,k==='end_try'?4.6:4.4,2.6),0,.1,0);
+  if(k==='meet'){m=person(Object.assign({},P.look,{scale:1.6}));add(m,0,.14,1.0,P.name+" is an invented persona, built from themes in the interviews. Not a real participant.");m.userData.mood('smile');
+    upd.push(function(t){m.userData.armR.rotation.z=-2.3+Math.sin(t*5)*.4});m.userData.armR.rotation.z=-2.3;
+    var tg=label(P.tag,{w:420,h:110,size:34,scale:2.5,bg:'#fff3c4',tail:false});add(tg,0,3.7,-.4);bob(tg,.06,1.5,1);
+    add(propFor(P.prop),-2.7,0,.9);var sp=sparkles(0,2.0,1.0,10);g.add(sp);upd.push(sp.userData.update);
+    add(tree(1.1),-3.9,.1,-1.0);add(tree(.9),3.9,.1,-1.3)}
+  if(k==='feed'){me(-2.4,.14,.9);var ph=phone();ph.rotation.y=.4;add(ph,-1.7,1.05,1.3,"Reels and saved posts: food seen again and again feels familiar before tasting.");m.userData.armR.rotation.z=-1.1;
+    var nd=dish('noodle',1.1);add(nd,-.9,1.4,1.0,"Food that shows up all the time feels like an old friend.");bob(nd,.08,2.2);hearts(-1.1,2.2,1.0);
+    add(house(),.9,.14,-.7,"Home food feels normal and comforting.");
+    for(var q=0;q<3;q++){var fd=dish('regional',.9);if(b.v!=='more')fade(fd,.38);add(fd,2.8+q*.2,.14,-1.3+q*1.0,b.v==='more'?"This dish keeps turning up, so it starts to feel familiar.":"Regional dishes showed up less in feeds. The paper says this may be one reason, not a proven one.")}
+    if(b.v==='more')hearts(2.7,1.6,-.2);
+    bub(b.a,-2.3,3.2,.9,'#ffffff');bub(b.b,3.2,2.2,-.2,b.v==='more'?'#c9f5df':'#e8e8f2',1.9,null,false)}
+  if(k==='real'){me(-2.7,.14,.9,'wow');var ph2=phone();ph2.rotation.y=.4;add(ph2,-1.7,1.05,1.3,"Reviews helped, but food that looked better online than in person lowered trust.");
+    [0,1,2,3].forEach(function(q){var st=glyph('★','#ffb400',.3);add(st,-2.0+q*.32,2.2,1.2);bob(st,.08,3,q)});
+    bub(b.a,-.3,3.4,.2,'#ffe8a3');var rp=dish('usual',1.3);add(rp,.8,.14,1.0,"The real plate. When it looks different from the photo, people trust less.");
+    bub(b.b,.8,2.2,1.0,'#e8e8f2',1.9);
+    if(b.c){friend(3.0,.6,"A friend who has tried it and knows your taste is trusted most.");bub(b.c,3.0,3.1,.6,'#c9f5df',2.0)}}
+  if(k==='sponsor'){me(-2.6,.14,.9,'sad');var ph3=phone();ph3.rotation.y=.4;add(ph3,-1.6,1.1,1.3,"Visibly sponsored promotion felt less believable than detailed, balanced reviews.");
+    var ad=label("AD",{w:150,h:90,size:44,scale:1.0,tail:false,bg:'#ff9e9e'});add(ad,-.9,2.2,1.3);bob(ad,.06,2.5);
+    [0,1,2,3,4].forEach(function(q){var st=glyph('★','#ffb400',.28);add(st,-2.1+q*.3,2.2,1.2);bob(st,.07,3,q)});
+    var fd2=dish('regional',1.3);add(fd2,.9,.14,1.0,"Too shiny, too perfect: promotion that is obviously paid felt less believable.");var sh=sparkles(.9,1.1,1.0,8);g.add(sh);upd.push(sh.userData.update);
+    bub(b.a,-2.4,3.3,.9,'#ffffff');bub(b.b,.9,2.5,.9,'#e8e8f2',1.9);
+    if(b.c){friend(3.1,.6,"A friend's candid word counted for more.");bub(b.c,3.1,3.1,.6,'#c9f5df',2.0)}}
+  if(k==='name'){me(-2.3,.14,.9,'wow');
+    if(b.v==='known'){var kd=dish('regional',1.5);add(kd,1.0,.14,.6,"After seeing it again and again, the name is not a mystery any more.");var ck=glyph('✓','#17a173',.9);add(ck,1.0,1.7,.6);bob(ck,.08,2.2);bub(b.a,-.6,3.1,.5,'#c9f5df')}
+    else{var gh=ghost();add(gh,1.0,.14,-.2,"A name alone does not say what is inside.");upd.push(function(t){gh.position.y=.14+Math.sin(t*2)*.12});
+      bub(b.a,-.7,3.1,.3,'#fff3c4');var q1=glyph('?','#ff6b6b',.7);add(q1,-1.2,1.8,1.2,"Recognising a dish's name is different from knowing its ingredients or how it tastes.");bob(q1,.08,2.4);
+      var q2=glyph('?','#27b8a8',.55);add(q2,2.4,2.1,.9);bob(q2,.08,2.1,1);var q3=glyph('?','#6b4de6',.5);add(q3,-3.3,2.0,-.6);bob(q3,.08,2.6,2);bub(b.b,2.0,3.0,-.3,'#ffd9e0',1.8)}}
+  if(k==='menu'){me(-2.7,.14,1.0,b.v==='answered'?'smile':'wow');var mn=menuCard();add(mn,0,.14,-.3,"A menu can say what a dish is called without saying what it is like to eat.");upd.push(function(t){mn.rotation.y=Math.sin(t*.8)*.12});
+    var qs=b.v==='answered'?b.b:['Spicy?','Sweet?','Crunchy?','What is it?'];
+    qs.forEach(function(s,q){var l=label(s,{w:230,h:110,scale:1.5,bg:b.v==='answered'?'#c9f5df':(q%2?'#ffe2b8':'#e6ddff')});add(l,-1.2+q*1.35,3.3+(q%2)*.5,.8,b.v==='answered'?"When the taste and texture are said plainly, the dish becomes easier to picture.":"Spice, sweetness, texture: these questions stay open when a menu only gives a name.");var y0=l.position.y;upd.push(function(t){l.position.y=y0+Math.sin(t*1.8+q)*.15})});
+    var gq=b.v==='answered'?glyph('✓','#17a173',.9):glyph('?','#ff6b6b',.9);add(gq,2.7,1.9,.6);bob(gq,.1,2.2)}
+  if(k==='bridge'){var br=bridge();br.position.y=.12;g.add(br);tag(br,"Curious is not the same as confident. This wobbly gap is where a lot of people stop.");
+    me(-2.75,1.47,.2,'sad');var pl=dish('regional',1.5);pl.position.set(3.1,1.5,0);g.add(pl);tag(pl,"The dish they are curious about, on the other side.");
+    var bl=blob(0x7bd389);bl.position.set(-.4,1.35,.9);g.add(bl);tag(bl,"When hungry, a disappointing meal feels too risky.");
+    var pt=label(b.a,{w:300,h:130,scale:2.0,bg:'#ffd9e0'});pt.position.set(0,3.3,.6);g.add(pt);tag(pt,"Expensive meals made people more reluctant to experiment, and portions should feel worth the price.");
+    bub(b.b,-2.7,3.3,.6,'#e6ddff',1.8);bub(b.c,2.7,3.5,.4,'#fff3c4',1.9,null,false);
+    upd.push(function(t){br.userData.planks.forEach(function(p,q){p.position.y=p.userData.base+Math.sin(t*2.4+q*.6)*.035;p.rotation.z=Math.sin(t*2.4+q*.6)*.03});bl.position.y=1.35+Math.abs(Math.sin(t*2))*.12})}
+  if(k==='flight'){me(-2.2,.14,.9,'smile');var bd=mk(new THREE.BoxGeometry(3.4,.14,1.2),M(C.wood),1.0,.2,1.1,g);tag(bd,"Small tasting portions are the paper's design idea. They were not piloted.");
+    ['regional','usual','regional','noodle'].forEach(function(kd,q){var d=dish(kd,.42);d.position.set(-.35+q*.78,.3,1.1);g.add(d);tag(d,"A little of several things, so no single choice feels like a big bet.")});
+    var sp2=sparkles(1.0,1.2,1.1,8);g.add(sp2);upd.push(sp2.userData.update);bub(b.a,-2.1,3.3,.9,'#fff3c4');add(tree(1),3.8,.1,-1.2)}
+  if(k==='group'){me(-1.8,.14,.8);var us=dish('usual',1.4);add(us,1.4,.14,.9,"Pizza: everyone already knows it, so the group agrees quickly.");
+    var glow=mk(new THREE.RingGeometry(.95,1.1,32),new THREE.MeshBasicMaterial({color:CL(0xffd54a),transparent:true,opacity:.7,side:THREE.DoubleSide}),1.4,.16,.9,g);glow.rotation.x=-Math.PI/2;glow.castShadow=false;upd.push(function(t){glow.scale.setScalar(1+Math.sin(t*3)*.06)});
+    bub(b.a,-1.7,2.8,.8,'#ffffff');bub(b.b,.2,3.4,-.8,'#e6ddff',2.0,"Interviews described groups choosing what everyone already knew, like pizza.");
+    var q=glyph('?','#6b4de6',.8);add(q,-.1,2.0,-.2);bob(q,.07,2,1);friend(3.1,.7,"Friends nodding along: the group agrees on what is familiar.");add(tree(1.1),3.9,.1,-1.5)}
+  if(k==='share'){me(-1.5,.14,.7);friend(.7,.7,"Trying unfamiliar food felt more enjoyable when shared with friends.");
+    var tn=dish('regional',.8);add(tn,-.4,.4,1.6,"Some people asked for a small portion first.");mk(new THREE.CylinderGeometry(1.0,.9,.28,20),M(C.wood),-.4,.14,1.2,g);
+    bub(b.a,1.0,3.0,.9,'#c9f5df',2.2);var br2=bridge();br2.scale.set(.45,.45,.45);br2.position.set(2.0,.14,-1.4);g.add(br2);
+    var sk=sparkles(-.4,1.0,1.6,8);g.add(sk);upd.push(sk.userData.update);add(tree(1.1),-3.8,.1,-1.0)}
+  if(k==='taste'){me(-1.0,.14,.8,'wow');m.userData.armR.rotation.z=-2.0;var spn=mk(new THREE.CylinderGeometry(.03,.03,.45,6),M(0xcfd3da),0,0,0,m.userData.armR);spn.position.set(0,-.4,.1);
+    var fo=dish('regional',1.5);add(fo,1.2,.14,1.0,"The first taste tells you things photos can't: flavour, smell and texture.");var sp3=sparkles(1.2,1.1,1.0,10);g.add(sp3);upd.push(sp3.userData.update);
+    var pb=mk(new THREE.BoxGeometry(1.1,.04,.8),M(0xdedede),-3.0,.3,1.3,g);pb.rotation.y=.4;tag(pb,"Pictures spark interest, but they can't show what eating it feels like.");
+    var pm=mk(new THREE.PlaneGeometry(.9,.6),new THREE.MeshBasicMaterial({color:CL(0xbfbfbf)}),-3.0,.33,1.3,g);pm.rotation.x=-Math.PI/2;pm.rotation.z=-.4;pm.castShadow=false;
+    bub("Just a photo",-3.0,1.5,1.3,'#e8e8f2',1.5,null,false);bub(b.a,-.9,3.0,.8,'#ffe8a3',2.2)}
+  if(k==='home'){var v=b.v||'home';add(house(),-2.9,.14,-.6,"Home food is normal and comforting.");
+    var fs=shop(0x27b8a8,1.3);add(fs,1.0,.14,-.5,"A restaurant with a clear regional focus can sound exciting.");var fdish=dish('regional',.9);add(fdish,1.0,1.9,-.5);bob(fdish,.08,2,0);
+    var ms=shop(0x6b4de6,2.2);add(ms,3.2,.14,-.5,"A broad mixed menu can make every dish look the same.");[-.65,0,.65].forEach(function(dx,q){var d=dish('usual',.55);fade(d,.9);add(d,3.2+dx,1.85,-.5)});
+    if(v==='focus'){var sk2=sparkles(1.0,1.9,-.5,10);g.add(sk2);upd.push(sk2.userData.update)}
+    me(v==='home'?-1.7:(v==='out'?-.8:.2),.14,1.3,v==='home'?'smile':'wow');bub(b.a,v==='home'?-1.7:(v==='out'?-.8:.2),3.2,1.3,v==='home'?'#ffe2b8':'#e6ddff',2.2)}
+  if(k==='far'){me(-1.7,.14,.8);var nb=mk(new THREE.BoxGeometry(1.0,.08,1.3),M(C.page),-.3,.3,1.5,g);nb.rotation.y=.3;tag(nb,"Distance and tiredness were reasons not to go.");
+    bub(b.a,-.3,1.4,1.5,'#c9f5df',1.9,null,false);add(signpost("Too far?"),1.5,.14,.2,"Too many options led people back to familiar choices.");add(signpost("Too many!"),2.8,.14,-.8);add(signpost("Too tired?"),3.6,.14,.9);
+    var d1=dish('regional',.7);add(d1,1.5,2.4,.2);bob(d1,.08,2,0);var d2=dish('noodle',.6);add(d2,2.8,2.1,-.8);bob(d2,.08,2.3,1);add(tree(1),-3.8,.1,-1.1)}
+  if(k==='region'){add(house(),-3.1,.14,-.6,"Home: the food they grew up with.");me(-1.3,.14,.9,'wow');
+    var isl=mk(new THREE.CylinderGeometry(1.2,1.4,.5,9),M(0xd9a470),3.0,.1,.2,g);mk(new THREE.CylinderGeometry(1.2,1.2,.1,9),M(0x7bd389),3.0,.38,.2,g);tag(isl,"Cultural identity does not guarantee familiarity with every regional cuisine.");
+    var rd=dish('regional',1.3);add(rd,3.0,.5,.2,"A regional dish from elsewhere in India can feel just as unfamiliar.");var sg=signpost("?");add(sg,1.0,.14,.3);
+    bub(b.a,-1.3,3.2,.9,'#ffffff',2.2);bub(b.b,3.0,2.6,.2,'#e6ddff',1.9,null,false)}
+  if(k==='save'){me(-2.4,.14,.9);var ph4=phone();ph4.rotation.y=.4;add(ph4,-1.7,1.05,1.3,"Interviews described saving and sharing food found online.");m.userData.armR.rotation.z=-1.1;
+    for(var q=0;q<9;q++){var st=glyph('★','#ff7aa8',.4);add(st,.6+(q%3)*.5,.5+Math.floor(q/3)*.5,.2+(q%2)*.3);bob(st,.07,2+q*.1,q)}
+    bub(b.a,-2.3,3.2,.9,'#ffffff');bub(b.b,1.2,3.1,.2,'#e8e8f2',1.9,null,false);var fz=dish('regional',.9);fade(fz,.38);add(fz,3.2,.14,-.2,"Saved is not the same as tried.")}
+  if(k==='diet'){me(-2.4,.14,.9,'wow');var dd=dish('regional',1.5);add(dd,.6,.14,.8,"Uncertainty about ingredients and dietary suitability may discourage ordering.");
+    var ing=[C.red,C.yellow,C.green,C.plum,C.coral,C.teal].map(function(cc,q){var s=mk(new THREE.SphereGeometry(.14,10,8),M(cc),0,0,0,g);s.userData.q=q;return s});
+    upd.push(function(t){ing.forEach(function(s){var a=t*.8+s.userData.q/6*Math.PI*2;s.position.set(.6+Math.cos(a)*1.3,1.5+Math.sin(a*2)*.15,.8+Math.sin(a)*.5)})});
+    var q1=glyph('?','#ff6b6b',.7);add(q1,-.8,2.1,1.0);bob(q1,.08,2.4);var q2=glyph('?','#6b4de6',.55);add(q2,2.3,2.2,.6);bob(q2,.08,2.1,1);
+    bub(b.a,-2.3,3.3,.9,'#fff3c4');bub(b.b,2.2,3.3,.2,'#e6ddff',1.9)}
+  if(k==='end_try'){var names=["See it","Get to know it","Wonder","Feel brave","Taste it","Try more"],cols=[C.sky,C.teal,C.saffron,C.coral,C.plum,C.leaf],stones=[];
+    names.forEach(function(nm,q){var x=-3.8+q*1.52,z=1.2-Math.sin(q/5*Math.PI)*1.9,h=.2+q*.1;var st=mk(new THREE.CylinderGeometry(.7,.78,h,10),M(cols[q]),x,.14+h/2,z,g);tag(st,"Step "+(q+1)+": "+nm+". These are the paper's six framework steps. Curiosity starts the path. Confidence is a separate step.");stones.push([x,.14+h,z]);
+      var n=glyph(String(q+1),'#2b2350',.5);n.position.set(x,.14+h+.35,z);g.add(n);var l=label(nm,{w:220,h:100,scale:1.15,tail:false,bg:'#fff3c4'});l.position.set(x,.62,z+1.55);g.add(l)});
+    var hero=person(P.look);g.add(hero);hero.userData.mood('smile');hero.userData.armL.rotation.z=2.2;hero.userData.armR.rotation.z=-2.2;
+    upd.push(function(t){var u=(t*.35)%1,f=u*5,a=Math.min(4,Math.floor(f)),bb=a+1,kk=f-a,p=stones[a],q=stones[bb]||stones[5];hero.position.set(p[0]+(q[0]-p[0])*kk,p[1]+(q[1]-p[1])*kk+Math.sin(kk*Math.PI)*.7,p[2]+(q[2]-p[2])*kk)});
+    var cf=confetti(40);g.add(cf);upd.push(cf.userData.update)}
+  if(k==='end_stay'){me(-2.4,.14,.9,'smile');var ud=dish('usual',1.5);add(ud,-.8,.14,1.0,"The familiar choice: easy, safe, known.");
+    var gd=dish('regional',1.5);fade(gd,.4);add(gd,2.9,.14,.2,"The regional dish is still there. It just hasn't had the right introduction yet.");
+    var ring=mk(new THREE.RingGeometry(1.0,1.1,40),new THREE.MeshBasicMaterial({color:CL(0x586c8a),transparent:true,opacity:.6,side:THREE.DoubleSide}),2.9,.17,.2,g);ring.rotation.x=-Math.PI/2;ring.castShadow=false;
+    var qg=glyph('?','#586c8a',.8);add(qg,2.9,1.6,.2);bob(qg,.08,2,0);var bu=glyph('!','#ffb400',.9);add(bu,.8,2.5,-.2,"What might help: "+(P.fix||"a better introduction"));bob(bu,.1,2.2,1);
+    bub(P.fix,.8,3.7,-.2,'#fff3c4',2.3,null,false);add(tree(1),-3.9,.1,-1.2)}
+  if(m&&k!=='meet')upd.push(function(t){m.userData.head.rotation.z=Math.sin(t*1.6)*.06});
+  return {group:g,update:function(t,dt){upd.forEach(function(f){f(t,dt)})}};}
+
+
+/* ---------- show / hide with spring ---------- */
+function ease(x){var c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)}
+function spawn(i){live=build(pages[i],P);live.t0=performance.now();live.mode='in';scene.add(live.group);
+  live.group.position.y=.12;live.group.children.forEach(function(c){c.userData.s0=c.scale.x||1;c.scale.multiplyScalar(.001)});}
+function applyScale(now){if(!live)return;var ch=live.group.children;
+  ch.forEach(function(c,k){var d=reduce?0:(k*45),x=Math.min(1,Math.max(0,(now-live.t0-d)/(live.mode==='in'?620:260)));
+    var s=live.mode==='in'?ease(x):1-x*x;c.scale.setScalar(Math.max(.001,(c.userData.s0||1)*s))});}
+function clearLive(cb){if(live){live.mode='out';live.t0=performance.now()}var out=live;live=null;
+  setTimeout(function(){if(out)scene.remove(out.group);cb()},reduce?10:(out?330+Math.min(out.group.children.length,18)*30:0))}
+function turn(dir){if(busy||!P)return;var n=cur+dir;if(n<0||n>=N)return;busy=true;
+  clearLive(function(){flip(dir,function(){cur=n;spawn(cur);ui();busy=false})})}
+function flip(dir,done){if(reduce){done();return}
+  pivot.visible=true;sheet.position.x=dir>0?2.55:-2.55;var t0=performance.now(),D=780;beep(dir>0?520:420,.09,'triangle');
+  (function step(){var x=Math.min(1,(performance.now()-t0)/D),e=x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+    pivot.rotation.z=dir>0?e*Math.PI:-e*Math.PI;sheet.position.y=Math.sin(x*Math.PI)*.35;
+    if(x<1)requestAnimationFrame(step);else{pivot.visible=false;pivot.rotation.z=0;sheet.position.y=0;done()}})()}
+
+/* tapping */
+var ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),toastT;
+stage.addEventListener('pointerdown',function(e){if(!live||busy)return;var r=renderer.domElement.getBoundingClientRect();
+  mouse.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mouse,camera);
+  var hits=ray.intersectObjects(live.group.children,true);
+  for(var i=0;i<hits.length;i++){var o=hits[i].object;while(o&&o!==live.group){if(o.userData&&o.userData.tip){bounce(o);toast(o.userData.tip);beep(660+Math.random()*200,.07,'sine');return}o=o.parent}}});
+function bounce(o){var t0=performance.now(),s=o.scale.x;(function st(){var x=(performance.now()-t0)/380;if(x<1){o.scale.setScalar(s*(1+Math.sin(x*Math.PI)*.18));requestAnimationFrame(st)}else o.scale.setScalar(s)})()}
+function toast(t){var el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on')},5200)}
+
+/* sound (off until switched on) */
+var AC;function beep(f,d,type){if(!soundOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(.12,AC.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d+.15);
+  o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d+.2)}catch(e){}}
+$('snd').addEventListener('click',function(){soundOn=!soundOn;this.textContent=soundOn?'Sound on':'Sound off';this.setAttribute('aria-pressed',soundOn);beep(600,.08,'triangle')});
+
+/* avatars for the select screen: one small offscreen render per persona */
+var AV={};
+function renderAvatars(){try{var r2=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r2.setPixelRatio(1);r2.outputEncoding=THREE.sRGBEncoding;r2.setSize(260,320);
+  var s2=new THREE.Scene();s2.add(new THREE.HemisphereLight(0xfff3e0,0xb9a4d6,.95));var d2=new THREE.DirectionalLight(0xffffff,.8);d2.position.set(-3,6,6);s2.add(d2);
+  var c2=new THREE.PerspectiveCamera(28,260/320,.1,50);c2.position.set(0,1.55,7.2);c2.lookAt(0,1.2,0);
+  PERSONAS.forEach(function(p){var pp=person(Object.assign({},p.look,{scale:1.6}));pp.userData.mood('smile');pp.position.y=-.1;pp.rotation.y=-.18;pp.userData.armR.rotation.z=-2.2;s2.add(pp);r2.render(s2,c2);AV[p.id]=r2.domElement.toDataURL('image/png');s2.remove(pp)});
+  r2.dispose();if(r2.forceContextLoss)r2.forceContextLoss()}catch(e){}}
+
+/* UI */
+var visited={};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function last0(pg){return pg.k==='end_try'||pg.k==='end_stay'}
+function ui(){var pg=pages[cur];$('pg').textContent=(cur+1)+' / '+N;$('ttl').textContent=pg.t;
+  $('chipimg').src=AV[P.id]||'';$('chipname').textContent=P.name;$('chiptag').textContent=P.tag;
+  if(grown)$('txt').innerHTML='<p><span class="lbl">'+(pg.k==='meet'?'Invented persona':'Interview theme')+'</span>'+esc(THEME[pg.k])+'</p><span class="ref">'+esc(REF[pg.k])+'</span>';
+  $('notes').hidden=!grown;$('capk').textContent=pg.k==='meet'?'Meet them':(last0(pg)?'How it ends':'What is happening');$('capt').textContent=cap(pg,P);
+  $('back').disabled=cur===0;var last=cur===N-1;$('next').innerHTML=last?'Pick another':'&rarr;';$('next').setAttribute('aria-label',last?'Pick another persona':'Next');$('next').classList.toggle('wide',last);
+  document.querySelectorAll('#dots button').forEach(function(b,k){b.setAttribute('aria-current',k===cur?'true':'false')});
+  if(last){visited[P.id]=true}
+  try{history.replaceState(null,'','#'+P.id+'-'+(cur+1))}catch(e){}}
+function buildGrid(){var gr=$('grid');gr.innerHTML='';PERSONAS.forEach(function(p){var b=document.createElement('button');b.className='card2';b.setAttribute('aria-label',p.name+', '+p.tag);
+  b.innerHTML='<span class="av"><img alt="" src="'+(AV[p.id]||'')+'"></span><span class="nm">'+esc(p.name)+'</span><span class="tg">'+esc(p.tag)+'</span>'+(visited[p.id]?'<span class="done" aria-label="seen">&#10003;</span>':'');
+  b.addEventListener('click',function(){pick(p)});gr.appendChild(b)});}
+function showSelect(){busy=true;clearLive(function(){P=null;busy=false;buildGrid();document.body.classList.add('selecting');try{history.replaceState(null,'',location.pathname)}catch(e){}})}
+function pick(p,at){if(busy)return;P=p;pages=p.pages;N=pages.length;cur=Math.max(0,Math.min(N-1,(at||1)-1));grown=false;document.body.classList.remove('selecting');
+  beep(700,.08,'triangle');busy=true;clearLive(function(){spawn(cur);ui();busy=false})}
+var dots=$('dots');for(var di=0;di<5;di++)(function(k){var b=document.createElement('button');b.setAttribute('aria-label','Go to page '+(k+1));b.addEventListener('click',function(){goTo(k)});dots.appendChild(b)})(di);
+function goTo(k){if(busy||!P||k===cur)return;var dir=k>cur?1:-1;busy=true;clearLive(function(){flip(dir,function(){cur=k;spawn(cur);ui();busy=false})})}
+$('next').addEventListener('click',function(){if(cur===N-1)showSelect();else turn(1)});$('back').addEventListener('click',function(){turn(-1)});
+$('gu').addEventListener('click',function(){grown=!grown;this.setAttribute('aria-pressed',grown);ui()});
+$('people').addEventListener('click',function(){showSelect()});
+document.addEventListener('keydown',function(e){if(!P)return;if(e.key==='ArrowRight'&&cur<N-1)turn(1);if(e.key==='ArrowLeft')turn(-1)});
+
+/* loop */
+var clock=new THREE.Clock(),T0=0;
+function loop(){requestAnimationFrame(loop);var dt=Math.min(clock.getDelta(),.05);T0+=dt;var now=performance.now();
+  if(live){applyScale(now);live.update(T0,dt)}
+  camera.position.set(camBase.x+px*.6,camBase.y-py*.25,camBase.z);camera.lookAt(look);renderer.render(scene,camera)}
+function start(){resize();renderAvatars();var m=/^#([a-z]+)-(\d)$/.exec(location.hash||''),found=null;
+  if(m)PERSONAS.forEach(function(p){if(p.id===m[1])found=p});
+  buildGrid();if(found){pick(found,+m[2])}else document.body.classList.add('selecting');loop()}
+var started=false;function go(){if(started)return;started=true;start()}
+if(document.fonts&&document.fonts.load){Promise.all([document.fonts.load('700 30px Fredoka'),document.fonts.load('600 16px Nunito')]).then(go,go);setTimeout(go,1500)}else go();
+})();
+</script>
+<!-- Added for GitHub Pages: discreet link back to the submission portal -->
+<script src="../../assets/portal-link.js"></script>
+</body></html>

@@ -1,0 +1,56 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          rsync -a --exclude '.git' --exclude '.github' --exclude '_site' --exclude 'tools' ./ _site/
+
+      # Artifact 02 uses three.js r128. Bundle a local copy so it does not depend on a CDN at runtime.
+      - name: Vendor three.js for artifact 02
+        run: |
+          mkdir -p _site/artifacts/artifact-02/vendor
+          curl -fsSL https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js -o _site/artifacts/artifact-02/vendor/three.min.js
+          test -s _site/artifacts/artifact-02/vendor/three.min.js
+
+      # Optional: capture a real thumbnail of artifact 02 (WebGL). If this fails, the committed thumbnail is kept.
+      - name: Capture artifact 02 thumbnail
+        continue-on-error: true
+        run: |
+          npm i --no-save playwright@1.47.2
+          npx playwright install --with-deps chromium
+          node tools/thumb-02.mjs
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
