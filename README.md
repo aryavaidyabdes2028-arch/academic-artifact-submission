@@ -2,7 +2,7 @@
 
 A submission portal for six interactive research artifacts on how young diners (aged 18–25) discover regional Indian food, or miss it. The site is plain static HTML hosted free on GitHub Pages, so it does not depend on Claude, a login or any server.
 
-**Live portal:** https://USERNAME.github.io/academic-artifact-submission/
+**Live portal:** https://aryavaidyabdes2028-arch.github.io/academic-artifact-submission/
 
 | # | Artifact | Live URL | Source |
 |---|----------|----------|--------|
@@ -11,7 +11,7 @@ A submission portal for six interactive research artifacts on how young diners (
 | 03 | Empathy Map: She Never Sees It | `/artifacts/artifact-03/` | `artifacts/artifact-03/empathy-map.jpg` |
 | 04 | The Post-it Wall | `/artifacts/artifact-04/` | `artifacts/artifact-04/index.html` and `notes.js` |
 | 05 | The Discovery Landscape | `/artifacts/artifact-05/` | `artifacts/artifact-05/index.html` and `emoji.js` |
-| 06 | Data Film | `/artifacts/artifact-06/` | placeholder until the film is added |
+| 06 | Data Film: A First Bite Should Be a Straight Line | `/artifacts/artifact-06/` | `artifacts/artifact-06/data-film.mp4` (H.264/AAC, 45 s) |
 
 Add each path to the live portal address to get that artifact's own shareable link.
 
@@ -56,8 +56,8 @@ For artifact 02 to work offline, place `three.min.js` (r128) in `artifacts/artif
 3. If the look changed, replace `assets/thumbs/artifact-0N.jpg` (a 960×600 screenshot).
 4. Commit and push to `main`. The site redeploys automatically in about a minute.
 
-### Adding the data film (artifact 06)
-Put the video at `artifacts/artifact-06/film.mp4` (keep it under 100 MB; GitHub rejects larger files), replace `artifacts/artifact-06/index.html` with a page that plays it, and remove `soon` and `aria-disabled` from card 06 in `index.html`.
+### Replacing the data film
+Overwrite `artifacts/artifact-06/data-film.mp4` (MP4, H.264, under 100 MB) and, if needed, `poster.jpg`, then push.
 
 ## Deployment and recovery
 
